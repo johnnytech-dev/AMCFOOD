@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Orders · AMC Foods admin</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-4); padding-block: var(--sp-6); border-bottom: 1px solid var(--c-border); }
+    .admin-main { padding-block: var(--sp-8) var(--sp-16); display: grid; gap: var(--sp-6); }
+    .login { max-width: 420px; margin: var(--sp-16) auto; padding: var(--sp-8); border: 1px solid var(--c-border); border-radius: var(--r-lg); background: var(--c-surface); display: grid; gap: var(--sp-4); }
+    .stats { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .stat { padding: var(--sp-4) var(--sp-6); border: 1px solid var(--c-border); border-radius: var(--r-md); background: var(--c-surface); }
+    .stat span { display: block; font-size: var(--fs-caption); color: var(--c-text-muted); }
+    .stat strong { font-family: var(--font-serif); font-size: 1.75rem; color: var(--c-brand); font-variant-numeric: tabular-nums; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; justify-content: space-between; }
+    .toolbar .input { max-width: 320px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--r-md); background: var(--c-surface); }
+    table.data { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
+    table.data th, table.data td { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--c-border); text-align: left; vertical-align: top; }
+    table.data th { font-size: var(--fs-caption); letter-spacing: .08em; text-transform: uppercase; color: var(--c-text-muted); background: var(--c-surface-raised); position: sticky; top: 0; }
+    table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    table.data tr:last-child td { border-bottom: 0; }
+    .detail-row td { background: var(--c-bg); }
+    .detail-row ul { display: grid; gap: var(--sp-1); }
+    .status { display: inline-block; padding: 2px var(--sp-2); border-radius: var(--r-pill); background: var(--c-info-soft); color: var(--c-info); font-size: var(--fs-caption); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="container admin-head">
+    <a href="./" class="logo" aria-label="AMC Foods storefront">
+      <svg viewBox="0 0 172 40" aria-hidden="true" style="height:32px;width:auto;color:var(--c-brand)"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M8 21c4-6.5 11-8.5 17.5-4.5L32 13v15l-6.5-3.5C19 28.5 12 27 8 21z" fill="#e7774f"/><circle cx="14" cy="19.5" r="1.4" fill="currentColor"/><text x="50" y="27" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="22" fill="currentColor">AMC Foods</text></svg>
+    </a>
+    <div style="display:flex;gap:var(--sp-2);align-items:center" id="session" hidden>
+      <div class="segmented" role="group" aria-label="View">
+        <button type="button" data-view="orders" aria-pressed="true">Orders</button>
+        <button type="button" data-view="subscribers" aria-pressed="false">Subscribers</button>
+      </div>
+      <button type="button" class="btn btn--ghost btn--sm" id="refresh">Refresh</button>
+      <button type="button" class="btn btn--ghost btn--sm" id="logout">Sign out</button>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <form class="login" id="login" novalidate>
+      <h1 style="font-size:var(--fs-h2)">Admin</h1>
+      <p class="muted small">Enter the <code>ADMIN_TOKEN</code> from your server's environment. It is kept only for this browser tab.</p>
+      <div class="field" id="token-field">
+        <label class="field__label" for="token">Admin token</label>
+        <div class="field__control"><input class="input" id="token" type="password" autocomplete="current-password" required aria-describedby="token-error"></div>
+        <p class="field__error" id="token-error">That token was not accepted.</p>
+      </div>
+      <button type="submit" class="btn btn--primary btn--block">Sign in</button>
+    </form>
+
+    <div class="admin-main" id="dashboard" hidden>
+      <div class="stats" id="stats"></div>
+      <div class="toolbar">
+        <label class="sr-only" for="filter">Filter</label>
+        <input class="input" id="filter" type="search" placeholder="Filter by name, email, order number">
+        <button type="button" class="btn btn--secondary btn--sm" id="export">Export CSV</button>
+      </div>
+      <p class="small muted" id="note" role="status"></p>
+      <div class="table-wrap"><table class="data" id="table"></table></div>
+    </div>
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

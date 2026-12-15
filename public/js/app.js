@@ -975,6 +975,8 @@
         return;
       }
       order = data.order;
+      // The server echoes only name and email; keep the address the customer just entered.
+      order.customer = { ...customer, ...(order.customer || {}) };
     } catch {
       // No API (static hosting or file://): confirm locally from the same pricing rules.
       const q = C.quote(state.cart, state.promo);

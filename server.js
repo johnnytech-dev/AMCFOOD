@@ -65,10 +65,9 @@ function rateLimit(max, windowMs) {
 function requireAdmin(req, res, next) {
   const header = req.get('authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
-  const ok =
-    ADMIN_TOKEN &&
-    token.length === ADMIN_TOKEN.length &&
-    crypto.timingSafeEqual(Buffer.from(token), Buffer.from(ADMIN_TOKEN));
+  const given = Buffer.from(token);
+  const expected = Buffer.from(ADMIN_TOKEN || '');
+  const ok = ADMIN_TOKEN && given.length === expected.length && crypto.timingSafeEqual(given, expected);
   if (!ok) return res.status(401).json({ success: false, message: 'Unauthorized.' });
   next();
 }

@@ -47,6 +47,8 @@ With `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set, orders and subscribers 
 | POST | `/api/newsletter` | `{ "email": "…" }` |
 | GET | `/api/admin/orders`, `/api/admin/subscribers` | Needs `Authorization: Bearer $ADMIN_TOKEN` |
 
+To see orders and subscribers in the browser, open `/admin.html` and sign in with your `ADMIN_TOKEN`. The page only works where the API runs (locally or on Vercel), not on GitHub Pages.
+
 Cart items look like this:
 
 ```json

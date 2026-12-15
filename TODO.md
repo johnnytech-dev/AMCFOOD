@@ -37,6 +37,13 @@
 - [x] SEO and polish: Open Graph and Twitter tags, Organization and Product JSON-LD, favicons, `robots.txt`, `sitemap.xml`, responsive images with width and height, scroll reveal (off with reduced motion).
 - [x] Lighthouse (local, median of 3): mobile 95 / 100 / 100 / 100, desktop 98 / 100 / 100 / 100 (performance / accessibility / best practices / SEO).
 
+## Done in v2.2
+
+- [x] Admin page at `/admin.html`: sign in with `ADMIN_TOKEN` (kept for the browser tab only), order and revenue totals, searchable orders with line items, subscribers, CSV export (guarded against spreadsheet formula injection). Hidden from search engines.
+- [x] Shipping & returns, Privacy and Terms pages, linked from the footer and listed in the sitemap.
+- [x] Fixed: after a real order the receipt showed "Delivering to" with no address.
+- [x] Fixed: a non-ASCII admin token of the right length caused a server error instead of a 401.
+
 ## Needs the owner
 
 - [ ] Real customer reviews to replace the three samples in `public/index.html` (`#reviews`).
@@ -44,7 +51,8 @@
 - [ ] Your own product photography (the Unsplash photos are stand-ins).
 - [ ] Confirm the product facts in `catalog.js`: origins, harvest methods, "frozen within X hours", nutrition values, and the "arrives frozen or replaced" promise.
 - [ ] Decide on the market: the site is set up for US dollars, US ZIP codes and US carriers.
-- [ ] Social media links for the footer, plus terms and privacy pages.
+- [ ] Social media links for the footer.
+- [ ] Have the Shipping, Privacy and Terms pages reviewed for your jurisdiction. They describe only what the site actually does today. The Terms say you will contact customers about payment before shipping, since checkout takes no payment yet; change that if it isn't how you work.
 
 ## Next
 
@@ -54,4 +62,4 @@
 - [ ] Subscription management (pause, skip, cancel) once payments exist.
 - [ ] Replace stock Unsplash photos with your own product photography.
 - [ ] Inventory / out-of-stock handling.
-- [ ] Simple admin page for orders (API already exists).
+- [ ] Order status updates (packed, shipped) and tracking numbers from the admin page. Needs the allowed values of the `orders_status_chk` constraint in your database.
