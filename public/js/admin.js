@@ -10,9 +10,9 @@
   const $$ = (s) => Array.from(document.querySelectorAll(s));
   const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
-  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const money = new Intl.NumberFormat('en-UG', { style: 'currency', currency: 'UGX', currencyDisplay: 'code', minimumFractionDigits: 0, maximumFractionDigits: 0 });
   const fmt = (n) => money.format(Number(n) || 0);
-  const when = (iso) => (iso ? new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '');
+  const when = (iso) => (iso ? new Date(iso).toLocaleString('en-UG', { dateStyle: 'medium', timeStyle: 'short' }) : '');
   const TOKEN_KEY = 'amc.admin.token';
 
   const state = { view: 'orders', orders: [], subscribers: [], filter: '', open: new Set() };
@@ -65,7 +65,7 @@
   };
 
   function filteredOrders() {
-    return state.orders.filter((o) => matches([o.order_id, o.customer_name, o.customer_email, o.customer_zip, o.promo_code, o.status]));
+    return state.orders.filter((o) => matches([o.order_id, o.customer_name, o.customer_email, o.customer_phone, o.customer_zip, o.promo_code, o.status]));
   }
 
   function filteredSubscribers() {
@@ -106,8 +106,8 @@
         <tr>
           <td>${esc(when(o.created_at))}</td>
           <td><strong>${esc(o.order_id)}</strong></td>
-          <td>${esc(o.customer_name)}<br><a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email)}</a></td>
-          <td>${esc(o.customer_address)}</td>
+          <td>${esc(o.customer_name)}<br><a href="mailto:${esc(o.customer_email)}">${esc(o.customer_email)}</a>${o.customer_phone ? `<br><a href="tel:${esc(o.customer_phone)}">${esc(o.customer_phone)}</a>` : ''}</td>
+          <td>${esc(o.customer_address)}<br><span class="muted">${esc(o.customer_zip)}</span></td>
           <td>${esc(o.estimated_arrival)}<br><span class="muted">${esc(o.carrier)}</span></td>
           <td><span class="status">${esc(o.status)}</span></td>
           <td class="num"><strong>${fmt(o.total)}</strong></td>
@@ -132,7 +132,7 @@
   function render() {
     renderStats();
     $$('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
-    $('#filter').placeholder = state.view === 'orders' ? 'Filter by name, email, order number' : 'Filter by email';
+    $('#filter').placeholder = state.view === 'orders' ? 'Filter by name, email, phone, order number' : 'Filter by email';
     if (state.view === 'orders') renderOrders();
     else renderSubscribers();
   }
@@ -148,7 +148,7 @@
     let header;
     let rows;
     if (state.view === 'orders') {
-      header = ['created_at', 'order_id', 'status', 'customer_name', 'customer_email', 'customer_address', 'customer_zip', 'carrier', 'estimated_arrival', 'items', 'promo_code', 'subtotal', 'discount', 'shipping', 'total'];
+      header = ['created_at', 'order_id', 'status', 'customer_name', 'customer_email', 'customer_phone', 'customer_address', 'customer_zip', 'carrier', 'estimated_arrival', 'items', 'promo_code', 'subtotal', 'discount', 'shipping', 'total'];
       rows = filteredOrders().map((o) => header.map((k) =>
         k === 'items' ? (o.items || []).map((l) => `${l.qty} x ${l.name} (${l.detail})`).join('; ') : o[k]));
     } else {

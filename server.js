@@ -97,15 +97,17 @@ app.get('/api/addons', (req, res) => res.json({ success: true, addons: catalog.a
 app.get('/api/sourcing', (req, res) => res.json({ success: true, origins: catalog.origins }));
 app.get('/api/recipes', (req, res) => res.json({ success: true, recipes: catalog.recipes }));
 
-app.post('/api/validate-zip', (req, res) => {
-  const est = catalog.estimateDelivery(req.body && req.body.zipCode);
-  if (!est) return res.status(400).json({ success: false, message: 'Please enter a 5-digit ZIP code.' });
+app.get('/api/delivery-zones', (req, res) => res.json({ success: true, currency: catalog.CURRENCY, zones: catalog.DELIVERY_ZONES }));
+
+app.post('/api/delivery-estimate', (req, res) => {
+  const est = catalog.estimateDelivery(req.body && req.body.zone);
+  if (!est) return res.status(400).json({ success: false, message: 'Please choose a delivery area.' });
   res.json({ success: true, ...est });
 });
 
 app.post('/api/quote', (req, res) => {
-  const { items, promoCode } = req.body || {};
-  res.json({ success: true, quote: catalog.quote(items, promoCode) });
+  const { items, promoCode, zone } = req.body || {};
+  res.json({ success: true, quote: catalog.quote(items, promoCode, zone) });
 });
 
 // ─── Orders ──────────────────────────────────────────────────────────────────
@@ -115,22 +117,24 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
   if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
     return res.status(400).json({ success: false, message: 'Your cart is empty.' });
   }
-  const quote = catalog.quote(items, promoCode);
+  const customer = {
+    name: str(c.name, 120),
+    email: str(c.email, 200).toLowerCase(),
+    phone: catalog.normalizePhone(str(c.phone, 30)),
+    address: str(c.address, 300),
+    zone: str(c.zone, 40)
+  };
+  const zone = catalog.findZone(customer.zone);
+  if (!customer.name || !EMAIL_RE.test(customer.email) || !customer.phone || !customer.address || !zone) {
+    return res.status(400).json({ success: false, message: 'Please check your name, email, phone number, address and delivery area.' });
+  }
+
+  const quote = catalog.quote(items, promoCode, zone.id);
   if (quote.rejected.length) {
     return res.status(400).json({ success: false, message: 'Some items in your cart are no longer available. Please refresh and try again.' });
   }
 
-  const customer = {
-    name: str(c.name, 120),
-    email: str(c.email, 200).toLowerCase(),
-    address: str(c.address, 300),
-    zipCode: str(c.zipCode, 5)
-  };
-  if (!customer.name || !EMAIL_RE.test(customer.email) || !customer.address || !/^\d{5}$/.test(customer.zipCode)) {
-    return res.status(400).json({ success: false, message: 'Please check your name, email, address and ZIP code.' });
-  }
-
-  const est = catalog.estimateDelivery(customer.zipCode);
+  const est = catalog.estimateDelivery(zone.id);
   const orderId = `AMC-${crypto.randomInt(100000, 1000000)}`;
   const record = {
     order_id: orderId,
@@ -139,8 +143,9 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
     estimated_arrival: est.date,
     customer_name: customer.name,
     customer_email: customer.email,
+    customer_phone: customer.phone,
     customer_address: customer.address,
-    customer_zip: customer.zipCode,
+    customer_zip: zone.id, // delivery zone (Uganda has no postcodes)
     items: quote.lines,
     promo_code: quote.promo ? quote.promo.code : null,
     subtotal: quote.subtotal,
@@ -150,7 +155,13 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
   };
 
   if (supabase) {
-    const { error } = await supabase.from('orders').insert([record]);
+    let { error } = await supabase.from('orders').insert([record]);
+    // Databases created before the customer_phone column: keep the phone in the address.
+    if (error && /customer_phone/.test(error.message)) {
+      const { customer_phone: phone, ...rest } = record;
+      ({ error } = await supabase.from('orders').insert([{ ...rest, customer_address: `${rest.customer_address} · Tel ${phone}` }]));
+      if (!error) console.warn('orders.customer_phone column missing: run supabase_schema.sql to add it.');
+    }
     if (error) {
       console.error('Order insert failed:', error.message);
       return res.status(500).json({ success: false, message: 'We could not save your order. Please try again.' });
@@ -164,6 +175,7 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
       carrier: est.carrier,
       estimatedArrival: est.label,
       customer: { name: customer.name, email: customer.email },
+      currency: quote.currency,
       lines: quote.lines,
       promo: quote.promo,
       subtotal: quote.subtotal,

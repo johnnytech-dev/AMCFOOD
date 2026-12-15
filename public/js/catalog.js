@@ -33,14 +33,14 @@
       shortDescription: 'Ruby-red wild salmon with a rich, clean flavour and one of the highest natural omega-3 levels of any salmon.',
       origin: 'Bristol Bay, Alaska',
       harvestMethod: 'Drift-net harvested',
-      flashFrozen: 'Frozen at sea within 3 hours at -40°F',
+      flashFrozen: 'Frozen at sea within 3 hours at -40°C',
       unit: 'fillets',
-      portionSize: '6 oz',
-      pricePerPortion: 7.49,
+      portionSize: '170 g',
+      pricePerPortion: 32000,
       variants: [
-        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 32.99, compareAtPrice: 38.99 },
-        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 59.99, compareAtPrice: 69.99 },
-        { id: 'v3', packCount: 14, totalWeight: '5.25 lb', price: 99.99, compareAtPrice: 119.99 }
+        { id: 'v1', packCount: 4, totalWeight: '700 g', price: 142000, compareAtPrice: 168000 },
+        { id: 'v2', packCount: 8, totalWeight: '1.4 kg', price: 258000, compareAtPrice: 301000 },
+        { id: 'v3', packCount: 14, totalWeight: '2.4 kg', price: 430000, compareAtPrice: 516000 }
       ],
       preparationOptions: ['Skin-on portions', 'Skinless portions', 'Thick-cut steaks'],
       nutrition: { calories: 220, protein: '34 g', omega3: 1450, fat: '8 g', sodium: '75 mg' },
@@ -59,12 +59,12 @@
       harvestMethod: 'Hook & line',
       flashFrozen: 'Frozen at sea within 4 hours',
       unit: 'fillets',
-      portionSize: '6 oz',
-      pricePerPortion: 9.99,
+      portionSize: '170 g',
+      pricePerPortion: 43000,
       variants: [
-        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 42.99, compareAtPrice: 49.99 },
-        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 79.99, compareAtPrice: 92.99 },
-        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 114.99, compareAtPrice: 134.99 }
+        { id: 'v1', packCount: 4, totalWeight: '700 g', price: 185000, compareAtPrice: 215000 },
+        { id: 'v2', packCount: 8, totalWeight: '1.4 kg', price: 344000, compareAtPrice: 400000 },
+        { id: 'v3', packCount: 12, totalWeight: '2 kg', price: 494000, compareAtPrice: 580000 }
       ],
       preparationOptions: ['Skinless centre-cut', 'Skin-on portions'],
       nutrition: { calories: 190, protein: '36 g', omega3: 680, fat: '2.5 g', sodium: '95 mg' },
@@ -81,14 +81,14 @@
       shortDescription: 'Chemical-free “dry” scallops with no added water, so they sear to a deep golden crust.',
       origin: 'Georges Bank, Massachusetts',
       harvestMethod: 'Rotational-area dredge',
-      flashFrozen: 'Individually quick-frozen at -40°F',
+      flashFrozen: 'Individually quick-frozen at -40°C',
       unit: 'packs',
-      portionSize: '6 oz',
-      pricePerPortion: 8.75,
+      portionSize: '170 g',
+      pricePerPortion: 37500,
       variants: [
-        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 36.99, compareAtPrice: 42.99 },
-        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 69.99, compareAtPrice: 79.99 },
-        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 99.99, compareAtPrice: 118.99 }
+        { id: 'v1', packCount: 4, totalWeight: '700 g', price: 159000, compareAtPrice: 185000 },
+        { id: 'v2', packCount: 8, totalWeight: '1.4 kg', price: 301000, compareAtPrice: 344000 },
+        { id: 'v3', packCount: 12, totalWeight: '2 kg', price: 430000, compareAtPrice: 512000 }
       ],
       preparationOptions: ['Dry pack, natural', 'Herb-garlic butter marinade'],
       nutrition: { calories: 160, protein: '30 g', omega3: 420, fat: '1 g', sodium: '260 mg' },
@@ -107,12 +107,12 @@
       harvestMethod: 'Wild trawl',
       flashFrozen: 'Frozen on board within 90 minutes',
       unit: 'bags',
-      portionSize: '8 oz',
-      pricePerPortion: 6.99,
+      portionSize: '225 g',
+      pricePerPortion: 30000,
       variants: [
-        { id: 'v1', packCount: 4, totalWeight: '2 lb', price: 29.99, compareAtPrice: 34.99 },
-        { id: 'v2', packCount: 8, totalWeight: '4 lb', price: 56.99, compareAtPrice: 66.99 },
-        { id: 'v3', packCount: 12, totalWeight: '6 lb', price: 79.99, compareAtPrice: 96.99 }
+        { id: 'v1', packCount: 4, totalWeight: '900 g', price: 129000, compareAtPrice: 150000 },
+        { id: 'v2', packCount: 8, totalWeight: '1.8 kg', price: 245000, compareAtPrice: 288000 },
+        { id: 'v3', packCount: 12, totalWeight: '2.7 kg', price: 344000, compareAtPrice: 417000 }
       ],
       preparationOptions: ['Easy-peel, tail-on', 'Peeled & deveined', 'Shell-on, whole'],
       nutrition: { calories: 140, protein: '28 g', omega3: 320, fat: '1.5 g', sodium: '190 mg' },
@@ -129,14 +129,14 @@
       shortDescription: 'Deep-red tuna steaks with a firm texture. Sear them rare or cube them for poke.',
       origin: 'Central Pacific',
       harvestMethod: 'Handline & pole caught',
-      flashFrozen: 'Super-frozen at -76°F',
+      flashFrozen: 'Super-frozen at -24°C',
       unit: 'steaks',
-      portionSize: '6 oz',
-      pricePerPortion: 8.49,
+      portionSize: '170 g',
+      pricePerPortion: 36500,
       variants: [
-        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 35.99, compareAtPrice: 41.99 },
-        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 67.99, compareAtPrice: 78.99 },
-        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 96.99, compareAtPrice: 114.99 }
+        { id: 'v1', packCount: 4, totalWeight: '700 g', price: 155000, compareAtPrice: 181000 },
+        { id: 'v2', packCount: 8, totalWeight: '1.4 kg', price: 292000, compareAtPrice: 340000 },
+        { id: 'v3', packCount: 12, totalWeight: '2 kg', price: 417000, compareAtPrice: 494000 }
       ],
       preparationOptions: ['Thick-cut steaks', 'Poke cubes', 'Saku block'],
       nutrition: { calories: 180, protein: '38 g', omega3: 890, fat: '1.2 g', sodium: '60 mg' },
@@ -153,14 +153,14 @@
       shortDescription: 'Snow-white fillets with a rich, buttery flake that stays moist even if you overcook it a little.',
       origin: 'Heard Island, Southern Ocean',
       harvestMethod: 'Demersal longline',
-      flashFrozen: 'Frozen within 2 hours at -45°F',
+      flashFrozen: 'Frozen within 2 hours at -7°C',
       unit: 'fillets',
-      portionSize: '7 oz',
-      pricePerPortion: 14.99,
+      portionSize: '200 g',
+      pricePerPortion: 64500,
       variants: [
-        { id: 'v1', packCount: 4, totalWeight: '1.75 lb', price: 64.99, compareAtPrice: 74.99 },
-        { id: 'v2', packCount: 8, totalWeight: '3.5 lb', price: 124.99, compareAtPrice: 145.99 },
-        { id: 'v3', packCount: 12, totalWeight: '5.25 lb', price: 179.99, compareAtPrice: 210.99 }
+        { id: 'v1', packCount: 4, totalWeight: '800 g', price: 279000, compareAtPrice: 322000 },
+        { id: 'v2', packCount: 8, totalWeight: '1.6 kg', price: 537000, compareAtPrice: 628000 },
+        { id: 'v3', packCount: 12, totalWeight: '2.4 kg', price: 774000, compareAtPrice: 907000 }
       ],
       preparationOptions: ['Skin-on centre cut', 'Skinless portions'],
       nutrition: { calories: 280, protein: '32 g', omega3: 2100, fat: '16 g', sodium: '85 mg' },
@@ -179,12 +179,12 @@
       harvestMethod: 'Trap & pot',
       flashFrozen: 'Frozen in a cryogenic nitrogen bath',
       unit: 'tails',
-      portionSize: '5–6 oz tail',
-      pricePerPortion: 13.5,
+      portionSize: '140–170 g tail',
+      pricePerPortion: 58000,
       variants: [
-        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 58.99, compareAtPrice: 68.99 },
-        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 112.99, compareAtPrice: 129.99 },
-        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 159.99, compareAtPrice: 189.99 }
+        { id: 'v1', packCount: 4, totalWeight: '700 g', price: 254000, compareAtPrice: 297000 },
+        { id: 'v2', packCount: 8, totalWeight: '1.4 kg', price: 486000, compareAtPrice: 559000 },
+        { id: 'v3', packCount: 12, totalWeight: '2 kg', price: 688000, compareAtPrice: 817000 }
       ],
       preparationOptions: ['Butterflied', 'Whole raw tail, shell-on'],
       nutrition: { calories: 130, protein: '27 g', omega3: 210, fat: '1 g', sodium: '380 mg' },
@@ -202,13 +202,13 @@
       origin: 'Bering Sea, Alaska',
       harvestMethod: 'Pot harvested',
       flashFrozen: 'Glazed and frozen at sea',
-      unit: 'lb',
-      portionSize: '1 lb legs & claws',
-      pricePerPortion: 24.99,
+      unit: 'packs',
+      portionSize: '450 g legs & claws',
+      pricePerPortion: 107500,
       variants: [
-        { id: 'v1', packCount: 2, totalWeight: '2 lb', price: 99.99, compareAtPrice: 119.99 },
-        { id: 'v2', packCount: 4, totalWeight: '4 lb', price: 189.99, compareAtPrice: 229.99 },
-        { id: 'v3', packCount: 6, totalWeight: '6 lb', price: 274.99, compareAtPrice: 329.99 }
+        { id: 'v1', packCount: 2, totalWeight: '900 g', price: 430000, compareAtPrice: 516000 },
+        { id: 'v2', packCount: 4, totalWeight: '1.8 kg', price: 817000, compareAtPrice: 989000 },
+        { id: 'v3', packCount: 6, totalWeight: '2.7 kg', price: 1182000, compareAtPrice: 1419000 }
       ],
       preparationOptions: ['Score-cut legs & claws', 'Whole legs'],
       nutrition: { calories: 130, protein: '26 g', omega3: 610, fat: '2 g', sodium: '910 mg' },
@@ -227,16 +227,16 @@
       harvestMethod: 'Longline hook caught',
       flashFrozen: 'Frozen on board within 3 hours',
       unit: 'fillets',
-      portionSize: '6 oz',
-      pricePerPortion: 5.99,
+      portionSize: '170 g',
+      pricePerPortion: 26000,
       variants: [
-        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 24.99, compareAtPrice: 29.99 },
-        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 47.99, compareAtPrice: 56.99 },
-        { id: 'v3', packCount: 14, totalWeight: '5.25 lb', price: 79.99, compareAtPrice: 94.99 }
+        { id: 'v1', packCount: 4, totalWeight: '700 g', price: 107000, compareAtPrice: 129000 },
+        { id: 'v2', packCount: 8, totalWeight: '1.4 kg', price: 206000, compareAtPrice: 245000 },
+        { id: 'v3', packCount: 14, totalWeight: '2.4 kg', price: 344000, compareAtPrice: 408000 }
       ],
       preparationOptions: ['Skinless portions', 'Skin-on portions'],
       nutrition: { calories: 150, protein: '32 g', omega3: 290, fat: '1 g', sodium: '115 mg' },
-      cookingTips: 'Bake at 400°F under herbed breadcrumbs and butter for 12–14 minutes.',
+      cookingTips: 'Bake at 204°C under herbed breadcrumbs and butter for 12–14 minutes.',
       image: img('photo-1792460238721-fc771a66c560'),
       boxBuilderEligible: true
     },
@@ -251,12 +251,12 @@
       harvestMethod: 'Spring drift-net fishery',
       flashFrozen: 'Frozen within 2 hours of landing',
       unit: 'fillets',
-      portionSize: '6 oz',
-      pricePerPortion: 15.99,
+      portionSize: '170 g',
+      pricePerPortion: 69000,
       variants: [
-        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 69.99, compareAtPrice: 79.99 },
-        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 134.99, compareAtPrice: 159.99 },
-        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 194.99, compareAtPrice: 229.99 }
+        { id: 'v1', packCount: 4, totalWeight: '700 g', price: 301000, compareAtPrice: 344000 },
+        { id: 'v2', packCount: 8, totalWeight: '1.4 kg', price: 580000, compareAtPrice: 688000 },
+        { id: 'v3', packCount: 12, totalWeight: '2 kg', price: 838000, compareAtPrice: 989000 }
       ],
       preparationOptions: ['Skin-on portions', 'Skinless centre-cut'],
       nutrition: { calories: 290, protein: '34 g', omega3: 2200, fat: '16 g', sodium: '70 mg' },
@@ -273,14 +273,14 @@
       shortDescription: 'Also called butterfish: silky, rich and brilliant with a miso marinade.',
       origin: 'Gulf of Alaska',
       harvestMethod: 'Deep-water longline',
-      flashFrozen: 'Frozen at sea at -40°F',
+      flashFrozen: 'Frozen at sea at -40°C',
       unit: 'fillets',
-      portionSize: '6 oz',
-      pricePerPortion: 11.25,
+      portionSize: '170 g',
+      pricePerPortion: 48500,
       variants: [
-        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 49.99, compareAtPrice: 58.99 },
-        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 94.99, compareAtPrice: 112.99 },
-        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 139.99, compareAtPrice: 165.99 }
+        { id: 'v1', packCount: 4, totalWeight: '700 g', price: 215000, compareAtPrice: 254000 },
+        { id: 'v2', packCount: 8, totalWeight: '1.4 kg', price: 408000, compareAtPrice: 486000 },
+        { id: 'v3', packCount: 12, totalWeight: '2 kg', price: 602000, compareAtPrice: 714000 }
       ],
       preparationOptions: ['Skin-on portions', 'Skinless portions'],
       nutrition: { calories: 250, protein: '29 g', omega3: 1800, fat: '15 g', sodium: '80 mg' },
@@ -299,12 +299,12 @@
       harvestMethod: 'Wild Alaskan harvest',
       flashFrozen: 'Vacuum-sealed and chilled straight after smoking',
       unit: 'packs',
-      portionSize: '4 oz pack',
-      pricePerPortion: 8.99,
+      portionSize: '115 g pack',
+      pricePerPortion: 38500,
       variants: [
-        { id: 'v1', packCount: 3, totalWeight: '12 oz', price: 27.99, compareAtPrice: 32.99 },
-        { id: 'v2', packCount: 6, totalWeight: '24 oz', price: 52.99, compareAtPrice: 62.99 },
-        { id: 'v3', packCount: 10, totalWeight: '40 oz', price: 84.99, compareAtPrice: 99.99 }
+        { id: 'v1', packCount: 3, totalWeight: '340 g', price: 120000, compareAtPrice: 142000 },
+        { id: 'v2', packCount: 6, totalWeight: '680 g', price: 228000, compareAtPrice: 271000 },
+        { id: 'v3', packCount: 10, totalWeight: '1135 g', price: 365000, compareAtPrice: 430000 }
       ],
       preparationOptions: ['Sliced', 'Whole cured side'],
       nutrition: { calories: 160, protein: '26 g', omega3: 1200, fat: '5 g', sodium: '580 mg' },
@@ -320,20 +320,20 @@
       name: 'Wild Salmon Showcase',
       badge: 'Signature',
       portions: 14,
-      price: 109.99,
-      compareAtPrice: 134.99,
-      subscribePrice: 98.99,
+      price: 473000,
+      compareAtPrice: 580000,
+      subscribePrice: 426000,
       image: img('photo-1519708227418-c8fd9a32b7a2'),
-      items: ['6 × Sockeye salmon, 6 oz', '4 × Copper River king salmon, 6 oz', '4 × Smoked sockeye, 4 oz']
+      items: ['6 × Sockeye salmon, 170 g', '4 × Copper River king salmon, 170 g', '4 × Smoked sockeye, 115 g']
     },
     {
       id: 'box-shellfish-feast',
       name: 'Shellfish & Lobster Feast',
       badge: 'Celebration',
       portions: 12,
-      price: 139.99,
-      compareAtPrice: 169.99,
-      subscribePrice: 125.99,
+      price: 602000,
+      compareAtPrice: 731000,
+      subscribePrice: 542000,
       image: img('photo-1615141982883-c7ad0e69fd62'),
       items: ['4 × Maine lobster tails', '4 × Dry-pack sea scallops', '4 × Wild Gulf shrimp']
     },
@@ -342,9 +342,9 @@
       name: 'Omega-3 Power Box',
       badge: 'Omega-3 rich',
       portions: 14,
-      price: 114.99,
-      compareAtPrice: 139.99,
-      subscribePrice: 103.49,
+      price: 494000,
+      compareAtPrice: 602000,
+      subscribePrice: 445000,
       image: img('photo-1559058789-672da06263d8'),
       items: ['6 × Sockeye salmon', '4 × Sablefish (black cod)', '4 × Yellowfin tuna steaks']
     },
@@ -353,19 +353,19 @@
       name: 'Pacific White Fish Medley',
       badge: 'Lean protein',
       portions: 14,
-      price: 99.99,
-      compareAtPrice: 119.99,
-      subscribePrice: 89.99,
+      price: 430000,
+      compareAtPrice: 516000,
+      subscribePrice: 387000,
       image: img('photo-1633244092661-4519a1ffc67e'),
-      items: ['6 × Pacific halibut, 6 oz', '4 × Pacific cod, 6 oz', '4 × Chilean sea bass, 7 oz']
+      items: ['6 × Pacific halibut, 170 g', '4 × Pacific cod, 170 g', '4 × Chilean sea bass, 200 g']
     }
   ];
 
   const addons = [
-    { id: 'addon-herb-butter', name: 'Lemon herb finishing butter', size: '3.5 oz roll', price: 6.99, image: img('photo-1589985270826-4b7bb135bc9d', 200) },
-    { id: 'addon-cedar-planks', name: 'Cedar grilling planks', size: '2 × 12 in', price: 9.99, image: img('photo-1499125562588-29fb8a56b5d5', 200) },
-    { id: 'addon-citrus-rub', name: 'Citrus & dill seafood rub', size: '4 oz tin', price: 5.99, image: img('photo-1596040033229-a9821ebd058d', 200) },
-    { id: 'addon-cocktail-shrimp', name: 'Cooked cocktail shrimp', size: '8 oz, ~12 shrimp', price: 14.99, image: img('photo-1565680018434-b513d5e5fd47', 200) }
+    { id: 'addon-herb-butter', name: 'Lemon herb finishing butter', size: '100 g roll', price: 30000, image: img('photo-1589985270826-4b7bb135bc9d', 200) },
+    { id: 'addon-cedar-planks', name: 'Cedar grilling planks', size: '2 × 30 cm', price: 43000, image: img('photo-1499125562588-29fb8a56b5d5', 200) },
+    { id: 'addon-citrus-rub', name: 'Citrus & dill seafood rub', size: '115 g tin', price: 26000, image: img('photo-1596040033229-a9821ebd058d', 200) },
+    { id: 'addon-cocktail-shrimp', name: 'Cooked cocktail shrimp', size: '225 g, ~12 shrimp', price: 64000, image: img('photo-1565680018434-b513d5e5fd47', 200) }
   ];
 
   const origins = [
@@ -413,8 +413,8 @@
 
   const coldChain = [
     { title: 'Harvested in season', text: 'Fish and shellfish come from named wild fisheries, caught when they are at their best.' },
-    { title: 'Frozen at -40°F', text: 'Portions are flash-frozen within hours of harvest, so ice crystals stay small and texture holds.' },
-    { title: 'Packed on dry ice', text: 'Each box ships in an insulated cooler with dry ice, Monday to Thursday only.' },
+    { title: 'Frozen at -40°C', text: 'Portions are flash-frozen within hours of harvest, so ice crystals stay small and texture holds.' },
+    { title: 'Packed on dry ice', text: 'Each order travels in an insulated cooler with dry ice, Monday to Saturday.' },
     { title: 'Arrives frozen', text: 'If anything arrives thawed, send a photo within 24 hours and we replace it or refund you.' }
   ];
 
@@ -429,7 +429,7 @@
       image: img('photo-1793195546031-acdb50f31457', 600),
       description: 'A golden crust, tender flakes, and a pan sauce of butter, capers and lemon.',
       ingredients: [
-        '2 × 6 oz halibut portions, thawed and patted dry',
+        '2 × 170 g halibut portions, thawed and patted dry',
         '2 tbsp high-heat oil',
         '3 tbsp unsalted butter',
         '2 tbsp capers, drained',
@@ -456,7 +456,7 @@
       image: img('photo-1559058789-672da06263d8', 600),
       description: 'A sweet, tangy glaze caramelised over gentle cedar smoke.',
       ingredients: [
-        '4 × 6 oz sockeye fillets',
+        '4 × 170 g sockeye fillets',
         '1 cedar plank, soaked in water for 1 hour',
         '2 tbsp maple syrup',
         '1 tbsp wholegrain Dijon mustard',
@@ -465,11 +465,11 @@
         'Dill and lemon slices to serve'
       ],
       steps: [
-        'Heat the grill to medium-high, about 375–400°F.',
+        'Heat the grill to medium-high, about 191–204°C.',
         'Whisk the maple syrup, mustard, soy sauce and garlic together.',
         'Put the soaked plank on the grill for 3 minutes until it starts to crackle and smoke.',
         'Turn the plank over and lay the salmon on it, skin side down.',
-        'Brush with the glaze, close the lid and cook for 12–14 minutes, until the centre reaches 125–130°F. Finish with dill and lemon.'
+        'Brush with the glaze, close the lid and cook for 12–14 minutes, until the centre reaches 52–54°C. Finish with dill and lemon.'
       ]
     },
     {
@@ -507,7 +507,7 @@
       image: img('photo-1501595091296-3aa970afb3ff', 600),
       description: 'Cubed tuna with sesame oil, tamari, sweet onion and avocado over warm rice.',
       ingredients: [
-        '2 × 6 oz sashimi-grade tuna steaks',
+        '2 × 170 g sashimi-grade tuna steaks',
         '2 tbsp tamari or low-sodium soy sauce',
         '1 tsp toasted sesame oil',
         '1 tsp sriracha or chilli crisp',
@@ -518,7 +518,7 @@
       ],
       steps: [
         'Thaw the tuna in its packaging in the fridge, then pat dry.',
-        'Cut into ¾-inch cubes with a sharp, non-serrated knife.',
+        'Cut into 2 cm cubes with a sharp, non-serrated knife.',
         'Whisk the tamari, sesame oil and sriracha in a bowl.',
         'Fold in the tuna, spring onions and sweet onion. Chill for 10 minutes.',
         'Spoon over warm rice and top with avocado, edamame and sesame seeds.'
@@ -527,20 +527,36 @@
   ];
 
   // ── Pricing rules ──────────────────────────────────────────────────────────
-  const FREE_SHIPPING_THRESHOLD = 100;
-  const SHIPPING_FEE = 18.5;
+  // All amounts are Ugandan shillings (UGX), which have no minor unit.
+  const CURRENCY = 'UGX';
+  const FREE_SHIPPING_THRESHOLD = 400000;
   const BOX_SIZES = [6, 12];
-  const BOX_MIN_PRICE = 69.99;
+  const BOX_MIN_PRICE = 300000;
+
+  /**
+   * Delivery zones. Uganda has no postcodes, so delivery is priced by zone.
+   * Orders are dispatched Monday to Saturday; transitDays counts days after dispatch.
+   */
+  const DELIVERY_ZONES = [
+    { id: 'kampala', label: 'Kampala', short: 'Kampala', fee: 10000, transitDays: 0, carrier: 'AMC Foods cold delivery' },
+    { id: 'greater-kampala', label: 'Wakiso, Entebbe or Mukono', short: 'Wakiso/Entebbe/Mukono', fee: 15000, transitDays: 0, carrier: 'AMC Foods cold delivery' },
+    { id: 'upcountry', label: 'Other towns in Uganda', short: 'Upcountry', fee: 35000, transitDays: 1, carrier: 'Chilled courier' }
+  ];
+  const DISPATCH_DAYS = [1, 2, 3, 4, 5, 6]; // Monday–Saturday
+  const findZone = (id) => DELIVERY_ZONES.find((z) => z.id === id) || null;
+  // Fee shown before the customer picks a zone (the cheapest).
+  const SHIPPING_FEE = DELIVERY_ZONES[0].fee;
   const BOX_BUNDLE_DISCOUNT = 0.05;
   const SUBSCRIBE_DISCOUNT = 0.1;
 
   const PROMOS = {
     AMC10: { label: 'AMC10 · 10% off', percent: 10 },
     AMC15: { label: 'AMC15 · 15% off', percent: 15 },
-    FREESHIP: { label: 'FREESHIP · free shipping', freeShipping: true }
+    FREESHIP: { label: 'FREESHIP · free delivery', freeShipping: true }
   };
 
-  const round2 = (n) => Math.round(n * 100) / 100;
+  // UGX is quoted in whole shillings.
+  const round2 = (n) => Math.round(n);
   const findProduct = (id) => products.find((p) => p.id === id) || null;
 
   function customBoxPrice(portions, subscribe) {
@@ -620,8 +636,11 @@
     return null;
   }
 
-  /** Price a whole cart. Unknown lines are dropped and reported. */
-  function quote(lines, promoCode) {
+  /**
+   * Price a whole cart. Unknown lines are dropped and reported.
+   * zoneId picks the delivery fee; without one the lowest fee is shown.
+   */
+  function quote(lines, promoCode, zoneId) {
     const priced = [];
     const rejected = [];
     for (const line of Array.isArray(lines) ? lines : []) {
@@ -634,11 +653,15 @@
     const promo = PROMOS[code] || null;
     const discount = promo && promo.percent ? round2((subtotal * promo.percent) / 100) : 0;
     const qualifiesFree = subtotal >= FREE_SHIPPING_THRESHOLD || (promo && promo.freeShipping);
-    const shipping = subtotal === 0 || qualifiesFree ? 0 : SHIPPING_FEE;
+    const zone = findZone(zoneId);
+    const fee = zone ? zone.fee : SHIPPING_FEE;
+    const shipping = subtotal === 0 || qualifiesFree ? 0 : fee;
     const total = round2(Math.max(0, subtotal - discount + shipping));
     return {
       lines: priced,
       rejected,
+      currency: CURRENCY,
+      zone: zone ? zone.id : null,
       promo: promo ? { code, ...promo } : null,
       subtotal,
       discount,
@@ -648,26 +671,38 @@
     };
   }
 
-  /** Delivery estimate for a 5-digit US ZIP. Ships Mon–Thu so boxes never sit over a weekend. */
-  function estimateDelivery(zip, now) {
-    const clean = String(zip || '').trim();
-    if (!/^\d{5}$/.test(clean)) return null;
+  /**
+   * Delivery estimate for a zone. Orders dispatch on the next dispatch day
+   * (Mon–Sat), then take the zone's transit days.
+   */
+  function estimateDelivery(zoneId, now) {
+    const zone = findZone(String(zoneId || '').trim());
+    if (!zone) return null;
     const date = new Date(now || Date.now());
-    // Rough estimate: western ZIPs (8xxxx / 9xxxx) get two days in transit.
-    // Replace with real carrier transit times when shipping is integrated.
-    const transitDays = Number(clean[0]) >= 8 ? 2 : 1;
-    // Ship next business day Mon–Thu.
     do {
       date.setDate(date.getDate() + 1);
-    } while (![1, 2, 3, 4].includes(date.getDay()));
-    date.setDate(date.getDate() + transitDays);
+    } while (!DISPATCH_DAYS.includes(date.getDay()));
+    for (let i = 0; i < zone.transitDays; i++) {
+      do {
+        date.setDate(date.getDate() + 1);
+      } while (date.getDay() === 0); // no deliveries on Sunday
+    }
     return {
-      zip: clean,
-      transitDays,
-      carrier: transitDays === 1 ? 'UPS Next Day Air, chilled' : 'FedEx 2Day, chilled',
+      zone: zone.id,
+      zoneLabel: zone.label,
+      fee: zone.fee,
+      transitDays: zone.transitDays,
+      carrier: zone.carrier,
       date: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
-      label: date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
+      label: date.toLocaleDateString('en-UG', { weekday: 'long', day: 'numeric', month: 'short' })
     };
+  }
+
+  /** Ugandan mobile number → +2567XXXXXXXX, or null if it isn't one. */
+  function normalizePhone(input) {
+    const digits = String(input || '').replace(/[\s()-]/g, '');
+    const m = digits.match(/^(?:\+?256|0)(7\d{8})$/);
+    return m ? `+256${m[1]}` : null;
   }
 
   return {
@@ -679,8 +714,13 @@
     coldChain,
     recipes,
     PROMOS,
+    CURRENCY,
     FREE_SHIPPING_THRESHOLD,
     SHIPPING_FEE,
+    DELIVERY_ZONES,
+    DISPATCH_DAYS,
+    findZone,
+    normalizePhone,
     BOX_SIZES,
     BOX_MIN_PRICE,
     BOX_BUNDLE_DISCOUNT,

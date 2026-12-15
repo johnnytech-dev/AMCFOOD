@@ -1,6 +1,6 @@
 # AMC Foods
 
-Online shop for wild, flash-frozen seafood shipped on dry ice: à la carte products, a build-your-own box (6 or 12 portions), curated subscription boxes, a ZIP delivery estimate, and checkout.
+Online shop for wild, flash-frozen seafood delivered on dry ice across Uganda: à la carte products, a build-your-own box (6 or 12 portions), curated subscription boxes, delivery areas with fees and dates, and checkout. Prices are in Ugandan shillings (UGX, whole numbers).
 
 Live: https://amcfood.vercel.app
 
@@ -23,7 +23,7 @@ test/                   Unit tests for pricing and delivery rules
 
 **Static (no server).** Open `public/index.html` in a browser, or host the `public/` folder anywhere. Everything works; orders and newsletter sign-ups are confirmed on the page but not stored.
 
-**With the server** (Node 18+):
+**With the server** (Node 22+):
 
 ```bash
 npm install
@@ -41,9 +41,10 @@ With `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set, orders and subscribers 
 | GET | `/api/products?category=&search=&sort=` | `category`: fish, shellfish, sashimi, smoked |
 | GET | `/api/products/:id` | |
 | GET | `/api/boxes`, `/api/addons`, `/api/sourcing`, `/api/recipes` | |
-| POST | `/api/validate-zip` | `{ "zipCode": "10001" }` |
-| POST | `/api/quote` | `{ "items": [...], "promoCode": "AMC10" }` |
-| POST | `/api/orders` | `{ "items": [...], "promoCode", "customer": { name, email, address, zipCode } }` |
+| GET | `/api/delivery-zones` | Delivery areas, fees and transit days |
+| POST | `/api/delivery-estimate` | `{ "zone": "kampala" }` (`kampala`, `greater-kampala`, `upcountry`) |
+| POST | `/api/quote` | `{ "items": [...], "promoCode": "AMC10", "zone": "kampala" }` |
+| POST | `/api/orders` | `{ "items": [...], "promoCode", "customer": { name, email, phone, address, zone } }`. `phone` must be a Ugandan mobile number. |
 | POST | `/api/newsletter` | `{ "email": "…" }` |
 | GET | `/api/admin/orders`, `/api/admin/subscribers` | Needs `Authorization: Bearer $ADMIN_TOKEN` |
 

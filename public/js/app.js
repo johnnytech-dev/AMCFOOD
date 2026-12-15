@@ -16,12 +16,13 @@
   // ── Helpers ────────────────────────────────────────────────────────────────
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  // Ugandan shillings, whole numbers, shown as "UGX 122,000".
+  const money = new Intl.NumberFormat('en-UG', { style: 'currency', currency: C.CURRENCY, currencyDisplay: 'code', minimumFractionDigits: 0, maximumFractionDigits: 0 });
   const fmt = (n) => money.format(n);
   const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
   const icon = (name, cls = '') => `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  const omega = (mg) => `${mg.toLocaleString('en-US')} mg`;
+  const omega = (mg) => `${mg.toLocaleString('en-UG')} mg`;
   const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
   const canUseApi = location.protocol === 'http:' || location.protocol === 'https:';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -81,7 +82,7 @@
   const state = {
     cart: (store.get('amc.cart', []) || []).filter((l) => C.priceLine(l)),
     promo: store.get('amc.promo', ''),
-    delivery: store.get('amc.delivery', null),
+    delivery: (() => { const d = store.get('amc.delivery', null); return d && C.findZone(d.zone) ? C.estimateDelivery(d.zone) : null; })(),
     category: 'all',
     tag: 'all',
     search: '',
@@ -134,10 +135,10 @@
 
   // ── Announcement bar ──────────────────────────────────────────────────────
   const announcements = [
-    'Free chilled shipping on orders over $100',
+    'Free delivery on orders over UGX 400,000',
     'Build a 6 or 12 portion box: 5% off, plus 10% when you subscribe',
     'New here? Use code AMC10 for 10% off',
-    'We ship Monday to Thursday, packed on dry ice'
+    'Delivered Monday to Saturday across Uganda, packed on dry ice'
   ];
   let announceIdx = 0;
   let announceTimer = null;
@@ -250,7 +251,7 @@
     const list = C.products.filter((p) => {
       if (state.category !== 'all' && p.category !== state.category) return false;
       if (state.tag === 'omega' && p.nutrition.omega3 < 1000) return false;
-      if (state.tag === 'value' && p.pricePerPortion >= 10) return false;
+      if (state.tag === 'value' && p.pricePerPortion >= 40000) return false;
       if (state.tag === 'box' && !p.boxBuilderEligible) return false;
       if (q) {
         const hay = `${p.name} ${p.origin} ${p.shortDescription} ${p.tag}`.toLowerCase();
@@ -487,13 +488,13 @@
   }
 
   function renderCart() {
-    const q = C.quote(state.cart, state.promo);
+    const q = quoteNow();
     const count = state.cart.reduce((s, l) => s + l.qty, 0);
     $('#cart-count').textContent = count;
     $('#cart-btn').setAttribute('aria-label', `Cart, ${plural(count, 'item')}`);
     $('#cart-title').textContent = count ? `Your cart (${count})` : 'Your cart';
 
-    // Free shipping progress
+    // Free delivery progress
     const free = q.subtotal >= C.FREE_SHIPPING_THRESHOLD;
     const pct = Math.min(100, Math.round((q.subtotal / C.FREE_SHIPPING_THRESHOLD) * 100));
     const meter = $('#ship-meter');
@@ -501,10 +502,10 @@
     meter.classList.toggle('is-done', free || !!(q.promo && q.promo.freeShipping));
     $('span', meter).style.width = `${q.promo && q.promo.freeShipping ? 100 : pct}%`;
     $('#ship-progress-label').innerHTML = free
-      ? '<strong>Your order ships free.</strong>'
+      ? '<strong>Your order is delivered free.</strong>'
       : q.promo && q.promo.freeShipping
-        ? '<strong>Free shipping applied with FREESHIP.</strong>'
-        : `You're <strong class="num">${fmt(q.toFreeShipping)}</strong> away from free shipping.`;
+        ? '<strong>Free delivery applied with FREESHIP.</strong>'
+        : `You're <strong class="num">${fmt(q.toFreeShipping)}</strong> away from free delivery.`;
     $('#ship-progress').hidden = !state.cart.length;
 
     // Lines
@@ -569,7 +570,7 @@
     return `
       <dt>Subtotal</dt><dd>${fmt(q.subtotal)}</dd>
       ${q.discount ? `<dt class="is-discount">${esc(q.promo.label)}</dt><dd class="is-discount">−${fmt(q.discount)}</dd>` : ''}
-      <dt>Chilled shipping</dt><dd>${q.shipping ? fmt(q.shipping) : q.subtotal ? 'Free' : '—'}</dd>
+      <dt>${q.zone ? `Delivery · ${esc(C.findZone(q.zone).short)}` : q.shipping ? 'Delivery from' : 'Delivery'}</dt><dd>${q.shipping ? fmt(q.shipping) : q.subtotal ? 'Free' : '—'}</dd>
       <dt class="is-total">Total</dt><dd class="is-total">${fmt(q.total)}</dd>`;
   }
 
@@ -819,11 +820,21 @@
       ${p ? `<button type="button" class="btn btn--primary btn--block" style="margin-top:var(--sp-8)" data-action="add-product" data-id="${p.id}" data-variant="0" data-source="recipe">Add ${esc(p.name)}, ${v.packCount} ${esc(p.unit)} · ${fmt(v.price)}</button>` : ''}`;
   }
 
-  // ── Delivery estimate ─────────────────────────────────────────────────────
+  // ── Delivery area ─────────────────────────────────────────────────────────
+  /** Zone chosen in checkout if any, otherwise the one saved from the header. */
+  function currentZone() {
+    const sel = document.getElementById('co-zone');
+    if (sel && sel.value && $('#checkout-dialog').open) return sel.value;
+    return state.delivery ? state.delivery.zone : null;
+  }
+
+  const quoteNow = () => C.quote(state.cart, state.promo, currentZone());
+
   function renderDelivery() {
     const d = state.delivery;
+    const z = d && C.findZone(d.zone);
     $$('.zip-summary').forEach((el) => {
-      el.textContent = d ? `${d.zip} · arrives ${d.label}` : 'Check delivery';
+      el.textContent = z ? `${z.short} · ${d.label}` : 'Delivery area';
     });
   }
 
@@ -835,19 +846,48 @@
     input.setAttribute('aria-invalid', String(show && !valid));
   }
 
-  function submitZip(zip) {
-    const input = $('#zip-input');
-    const est = C.estimateDelivery(zip.trim());
-    setFieldState(input, !!est);
-    if (!est) {
-      input.focus();
-      return;
-    }
+  function renderZoneOptions() {
+    const chosen = state.delivery ? state.delivery.zone : '';
+    $('#zone-options').innerHTML = C.DELIVERY_ZONES.map((z) => {
+      const est = C.estimateDelivery(z.id);
+      return `
+        <label class="zone-option">
+          <input type="radio" name="zone" value="${z.id}"${z.id === chosen ? ' checked' : ''}>
+          <span><strong>${esc(z.label)}</strong><span>Arrives ${esc(est.label)}</span></span>
+          <span class="price num">${fmt(z.fee)}</span>
+        </label>`;
+    }).join('');
+    $('#zone-field').classList.remove('is-invalid');
+  }
+
+  function saveZone(zoneId, { notify = true } = {}) {
+    const est = C.estimateDelivery(zoneId);
+    if (!est) return null;
     state.delivery = est;
     store.set('amc.delivery', est);
     renderDelivery();
-    closeDialog('zip-dialog');
-    toast(`Order today and it arrives ${est.label} via ${est.carrier}`);
+    renderCart();
+    if (notify) toast(`Order today and it arrives ${est.label}. Delivery ${fmt(est.fee)}.`);
+    return est;
+  }
+
+  function submitZone() {
+    const picked = $('#zone-form input[name="zone"]:checked');
+    if (!picked) {
+      $('#zone-field').classList.add('is-invalid');
+      $('#zone-options input').focus();
+      return;
+    }
+    saveZone(picked.value);
+    closeDialog('zone-dialog');
+  }
+
+  function renderZoneSelect() {
+    const sel = $('#co-zone');
+    const current = sel.value || (state.delivery ? state.delivery.zone : '');
+    sel.innerHTML = `<option value="">Choose…</option>` + C.DELIVERY_ZONES.map((z) =>
+      `<option value="${z.id}">${esc(z.label)}</option>`).join('');
+    sel.value = current;
   }
 
   // ── Checkout ──────────────────────────────────────────────────────────────
@@ -855,10 +895,10 @@
     firstName: (v) => v.length > 0,
     lastName: (v) => v.length > 0,
     email: (v) => EMAIL_RE.test(v),
+    phone: (v) => !!C.normalizePhone(v),
     address: (v) => v.length >= 4,
-    city: (v) => v.length > 0,
-    state: (v) => /^[A-Za-z]{2}$/.test(v),
-    zip: (v) => /^\d{5}$/.test(v)
+    area: (v) => v.length > 1,
+    zone: (v) => !!C.findZone(v)
   };
   const checkoutForm = $('#checkout-form');
 
@@ -871,7 +911,7 @@
   }
 
   function stepFields(n) {
-    return $$(`fieldset[data-step="${n}"] input`, checkoutForm);
+    return $$(`fieldset[data-step="${n}"] input, fieldset[data-step="${n}"] select`, checkoutForm);
   }
 
   function showStep(n, { focus = true } = {}) {
@@ -884,7 +924,7 @@
       else li.removeAttribute('aria-current');
     });
     $('#co-back').hidden = n === 1;
-    const q = C.quote(state.cart, state.promo);
+    const q = quoteNow();
     $('#co-next').textContent = n === 1 ? 'Continue to delivery' : n === 2 ? 'Review order' : `Place order · ${fmt(q.total)}`;
     $('#checkout-error').hidden = true;
     if (n === 3) renderReview();
@@ -896,21 +936,26 @@
   }
 
   function renderCheckoutDelivery() {
-    const est = C.estimateDelivery(checkoutForm.elements.zip.value.trim());
+    const est = C.estimateDelivery(checkoutForm.elements.zone.value);
     const box = $('#co-delivery');
     box.hidden = !est;
-    if (est) $('span', box).textContent = `Arrives ${est.label} via ${est.carrier}, packed on dry ice.`;
+    if (est) {
+      const q = quoteNow();
+      $('span', box).textContent = `Delivery ${q.shipping ? fmt(q.shipping) : 'free'}. Arrives ${est.label} by ${est.carrier}, packed on dry ice.`;
+    }
+    renderOrderSummary();
   }
 
   function renderReview() {
     const f = Object.fromEntries(new FormData(checkoutForm));
-    $('#rv-contact').textContent = `${f.firstName} ${f.lastName} · ${f.email}`;
-    const est = C.estimateDelivery(f.zip);
-    $('#rv-delivery').textContent = `${f.address}, ${f.city}, ${String(f.state).toUpperCase()} ${f.zip}${est ? ` · arrives ${est.label}` : ''}`;
+    const phone = C.normalizePhone(f.phone) || f.phone;
+    $('#rv-contact').textContent = `${f.firstName} ${f.lastName} · ${f.email} · ${phone}`;
+    const est = C.estimateDelivery(f.zone);
+    $('#rv-delivery').textContent = `${f.address}, ${f.area}${est ? ` · ${est.zoneLabel} · arrives ${est.label}` : ''}`;
   }
 
   function renderOrderSummary() {
-    const q = C.quote(state.cart, state.promo);
+    const q = quoteNow();
     $('#os-total').textContent = fmt(q.total);
     $('#os-lines').innerHTML = q.lines.map((l) => `<li><span>${l.qty} × ${esc(l.name)}</span><span>${fmt(l.lineTotal)}</span></li>`).join('');
     $('#os-totals').innerHTML = totalsHtml(q);
@@ -920,13 +965,13 @@
   function openCheckout() {
     if (!state.cart.length) return;
     closeDialog('cart-dialog');
+    renderZoneSelect();
     const saved = store.get('amc.customer', null);
     if (saved) for (const [k, v] of Object.entries(saved)) if (checkoutForm.elements[k] && !checkoutForm.elements[k].value) checkoutForm.elements[k].value = v;
-    if (state.delivery && !checkoutForm.elements.zip.value) checkoutForm.elements.zip.value = state.delivery.zip;
+    if (state.delivery && !checkoutForm.elements.zone.value) checkoutForm.elements.zone.value = state.delivery.zone;
     $('#order-summary').open = isDesktop();
-    renderOrderSummary();
-    renderCheckoutDelivery();
     openDialog('checkout-dialog');
+    renderCheckoutDelivery();
     showStep(1, { focus: false });
     const firstEmpty = stepFields(1).find((el) => !el.value) || stepFields(1)[0];
     firstEmpty.focus();
@@ -950,14 +995,16 @@
       if (!validateStep(n)) { showStep(n, { focus: false }); validateStep(n); return; }
     }
     const f = Object.fromEntries(new FormData(checkoutForm));
-    f.state = f.state.toUpperCase();
+    const phone = C.normalizePhone(f.phone);
     const customer = {
       name: `${f.firstName} ${f.lastName}`,
       email: f.email,
-      address: `${f.address}, ${f.city}, ${f.state} ${f.zip}`,
-      zipCode: f.zip
+      phone,
+      address: `${f.address}, ${f.area}`,
+      zone: f.zone
     };
-    store.set('amc.customer', { firstName: f.firstName, lastName: f.lastName, email: f.email, address: f.address, city: f.city, state: f.state, zip: f.zip });
+    store.set('amc.customer', { firstName: f.firstName, lastName: f.lastName, email: f.email, phone: f.phone, address: f.address, area: f.area, zone: f.zone });
+    saveZone(f.zone, { notify: false });
 
     const btn = $('#co-next');
     const err = $('#checkout-error');
@@ -979,12 +1026,12 @@
       order.customer = { ...customer, ...(order.customer || {}) };
     } catch {
       // No API (static hosting or file://): confirm locally from the same pricing rules.
-      const q = C.quote(state.cart, state.promo);
-      const est = C.estimateDelivery(f.zip);
+      const q = C.quote(state.cart, state.promo, f.zone);
+      const est = C.estimateDelivery(f.zone);
       order = {
         orderId: `AMC-${Math.floor(100000 + Math.random() * 900000)}`,
-        estimatedArrival: est ? est.label : 'within 2 business days',
-        carrier: est ? est.carrier : 'Chilled express',
+        estimatedArrival: est ? est.label : 'within 2 days',
+        carrier: est ? est.carrier : 'Chilled courier',
         customer,
         lines: q.lines,
         subtotal: q.subtotal,
@@ -1023,11 +1070,11 @@
         <div class="receipt__id">Order number<strong class="num">${esc(o.orderId)}</strong></div>
         <div class="receipt__id">Estimated arrival<strong>${esc(o.estimatedArrival)}</strong></div>
       </div>
-      <p class="notice">${icon('truck', 'icon--sm')}<span>Ships via ${esc(o.carrier)} on dry ice. Tracking is shared when your box leaves us.</span></p>
+      <p class="notice">${icon('truck', 'icon--sm')}<span>Delivered by ${esc(o.carrier)} on dry ice. We'll call ${esc(o.customer.phone || 'you')} to arrange delivery.</span></p>
       <ul class="mini-lines">
         ${o.lines.map((l) => `<li><span>${l.qty} × ${esc(l.name)}</span><span>${fmt(l.lineTotal)}</span></li>`).join('')}
       </ul>
-      <dl class="totals">${totalsHtml({ subtotal: o.subtotal, discount: o.discount, promo: o.promo, shipping: o.shipping, total: o.total })}</dl>
+      <dl class="totals">${totalsHtml({ subtotal: o.subtotal, discount: o.discount, promo: o.promo, shipping: o.shipping, total: o.total, zone: o.customer && C.findZone(o.customer.zone) ? o.customer.zone : null })}</dl>
       <p class="caption muted">Delivering to ${esc(o.customer.address)}${o.customer.email ? ` · ${esc(o.customer.email)}` : ''}</p>
       ${o.local ? '<p class="caption muted">Demo mode: this order was not sent to a server.</p>' : ''}`;
   }
@@ -1093,12 +1140,11 @@
         closeMenu(false);
         $('#toast').classList.remove('is-visible');
         return openDialog('cart-dialog');
-      case 'open-zip':
+      case 'open-delivery':
         closeMenu(false);
-        $('#zip-input').value = state.delivery ? state.delivery.zip : '';
-        $('#zip-field').classList.remove('is-invalid', 'is-valid');
-        openDialog('zip-dialog');
-        return $('#zip-input').focus();
+        renderZoneOptions();
+        openDialog('zone-dialog');
+        return ($('#zone-options input:checked') || $('#zone-options input')).focus();
       case 'open-product':
         renderProductDialog(d.id);
         return openDialog('product-dialog');
@@ -1183,14 +1229,11 @@
     e.preventDefault();
     applyPromo($('#promo-input').value);
   });
-  $('#zip-form').addEventListener('submit', (e) => {
+  $('#zone-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    submitZip($('#zip-input').value);
+    submitZone();
   });
-  $('#zip-input').addEventListener('input', (e) => {
-    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5);
-    if ($('#zip-field').classList.contains('is-invalid')) setFieldState(e.target, /^\d{5}$/.test(e.target.value));
-  });
+  $('#zone-form').addEventListener('change', () => $('#zone-field').classList.remove('is-invalid'));
 
   checkoutForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1203,18 +1246,17 @@
   });
   checkoutForm.addEventListener('focusout', (e) => {
     const el = e.target;
-    if (!(el instanceof HTMLInputElement) || !checkoutRules[el.name]) return;
+    if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement) || !checkoutRules[el.name]) return;
     if (el.value.trim() === '' && !el.dataset.touched) return; // don't scold an untouched field
     el.dataset.touched = '1';
     checkField(el, true);
   });
   checkoutForm.addEventListener('input', (e) => {
     const el = e.target;
-    if (el.name === 'zip') {
-      el.value = el.value.replace(/\D/g, '').slice(0, 5);
+    if (el.name === 'zone') {
+      el.dataset.touched = '1';
       renderCheckoutDelivery();
     }
-    if (el.name === 'state') el.value = el.value.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
     if (el.dataset.touched) checkField(el, true);
   });
   $('#co-back').addEventListener('click', () => showStep(Math.max(1, state.checkoutStep - 1)));
@@ -1262,9 +1304,9 @@
           brand: { '@type': 'Brand', name: 'AMC Foods' },
           offers: {
             '@type': 'AggregateOffer',
-            priceCurrency: 'USD',
-            lowPrice: Math.min(...p.variants.map((v) => v.price)).toFixed(2),
-            highPrice: Math.max(...p.variants.map((v) => v.price)).toFixed(2),
+            priceCurrency: C.CURRENCY,
+            lowPrice: String(Math.min(...p.variants.map((v) => v.price))),
+            highPrice: String(Math.max(...p.variants.map((v) => v.price))),
             offerCount: p.variants.length,
             availability: 'https://schema.org/InStock'
           }

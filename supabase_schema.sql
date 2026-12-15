@@ -37,6 +37,14 @@ CREATE TABLE IF NOT EXISTS orders (
 
 -- Columns added after the first version of this schema
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code TEXT;
+-- Uganda: phone number for delivery. customer_zip now holds the delivery
+-- zone (kampala, greater-kampala, upcountry); amounts are whole UGX.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_phone TEXT;
+-- UGX totals can pass NUMERIC(10,2)'s limit of 99,999,999.99
+ALTER TABLE orders ALTER COLUMN subtotal TYPE NUMERIC(14, 2);
+ALTER TABLE orders ALTER COLUMN shipping TYPE NUMERIC(14, 2);
+ALTER TABLE orders ALTER COLUMN discount TYPE NUMERIC(14, 2);
+ALTER TABLE orders ALTER COLUMN total    TYPE NUMERIC(14, 2);
 
 CREATE INDEX IF NOT EXISTS idx_orders_email      ON orders (customer_email);
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at DESC);

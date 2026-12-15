@@ -1,23 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en-UG" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>AMC Foods · Wild seafood, frozen at sea, delivered to your door</title>
-  <meta name="description" content="Wild-caught salmon, halibut, scallops, lobster and more, flash-frozen at -40°F and shipped on dry ice. Build a 6 or 12 portion box, or subscribe and save 10%.">
+  <meta name="description" content="Wild-caught salmon, halibut, scallops, lobster and more, flash-frozen at -40°C and delivered on dry ice across Uganda. Build a 6 or 12 portion box, or subscribe and save 10%.">
   <meta name="theme-color" content="#0f2a3a">
   <link rel="canonical" href="https://amcfood.vercel.app/">
 
   <!-- Social -->
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_UG">
   <meta property="og:site_name" content="AMC Foods">
   <meta property="og:title" content="AMC Foods · Wild seafood, frozen at sea">
-  <meta property="og:description" content="Wild-caught fish and shellfish, flash-frozen at -40°F and shipped on dry ice. Free shipping over $100.">
+  <meta property="og:description" content="Wild-caught fish and shellfish, flash-frozen at -40°C and delivered on dry ice across Uganda. Free delivery over UGX 400,000.">
   <meta property="og:url" content="https://amcfood.vercel.app/">
   <meta property="og:image" content="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1200&h=630&q=80">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="AMC Foods · Wild seafood, frozen at sea">
-  <meta name="twitter:description" content="Wild-caught fish and shellfish, flash-frozen at -40°F and shipped on dry ice.">
+  <meta name="twitter:description" content="Wild-caught fish and shellfish, flash-frozen at -40°C and delivered on dry ice across Uganda.">
   <meta name="twitter:image" content="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1200&h=630&q=80">
 
   <!-- Icons -->
@@ -42,7 +43,8 @@
     "url": "https://amcfood.vercel.app/",
     "logo": "https://amcfood.vercel.app/icons/icon-512.png",
     "email": "onyangojohnsteven@gmail.com",
-    "telephone": "0709477864",
+    "telephone": "+256709477864",
+    "areaServed": "UG",
     "description": "Wild seafood, flash-frozen at sea and shipped on dry ice."
   }
   </script>
@@ -88,7 +90,7 @@
   <div class="announce" role="region" aria-label="Announcements">
     <div class="container announce__inner">
       <svg class="icon icon--sm" aria-hidden="true"><use href="#i-truck"/></svg>
-      <p class="announce__msg" id="announce-msg" aria-live="off">Free chilled shipping on orders over $100</p>
+      <p class="announce__msg" id="announce-msg" aria-live="off">Free delivery on orders over UGX 400,000</p>
       <button type="button" class="announce__toggle" id="announce-toggle" aria-pressed="false" aria-label="Pause announcements"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pause"/></svg></button>
     </div>
   </div>
@@ -117,9 +119,9 @@
           <span class="sr-only">Search seafood</span>
           <input id="search-input" type="search" placeholder="Search seafood" autocomplete="off" data-search>
         </label>
-        <button type="button" class="zip-pill" data-action="open-zip">
+        <button type="button" class="zip-pill" data-action="open-delivery">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>
-          <span class="zip-summary">Check delivery</span>
+          <span class="zip-summary">Delivery area</span>
         </button>
         <button type="button" class="cart-btn" data-action="open-cart" aria-label="Cart, 0 items" id="cart-btn">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-cart"/></svg>
@@ -155,8 +157,8 @@
       <a href="#faq" data-close-menu>Help &amp; FAQ <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </nav>
     <div class="menu__foot">
-      <button type="button" class="btn btn--ghost btn--block" data-action="open-zip"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg><span class="zip-summary">Check delivery</span></button>
-      <a class="btn btn--ghost btn--block" href="tel:0709477864"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"/></svg>0709 477 864</a>
+      <button type="button" class="btn btn--ghost btn--block" data-action="open-delivery"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg><span class="zip-summary">Delivery area</span></button>
+      <a class="btn btn--ghost btn--block" href="tel:+256709477864"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"/></svg>0709 477 864</a>
     </div>
   </div>
 
@@ -174,7 +176,7 @@
             <a href="#box-builder" class="btn btn--inverse btn--lg">Build a box, save 10%</a>
           </div>
           <ul class="hero__proof">
-            <li><svg class="icon" aria-hidden="true"><use href="#i-snow"/></svg><span><strong>-40°F</strong>Flash-frozen</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-snow"/></svg><span><strong>-40°C</strong>Flash-frozen</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>No additives</strong>No STPP, no added water</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg><span><strong>Arrives frozen</strong>Or we replace it</span></li>
           </ul>
@@ -199,7 +201,7 @@
           <li class="trust__item"><svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg><div><strong>Named wild fisheries</strong><span>Traceable from boat to box</span></div></li>
           <li class="trust__item"><svg class="icon" aria-hidden="true"><use href="#i-snow"/></svg><div><strong>Frozen within hours</strong><span>Texture and flavour locked in</span></div></li>
           <li class="trust__item"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><div><strong>Nothing added</strong><span>No phosphates or water weight</span></div></li>
-          <li class="trust__item"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><div><strong>Free shipping over $100</strong><span>Ships Monday to Thursday</span></div></li>
+          <li class="trust__item"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><div><strong>Free delivery over UGX 400,000</strong><span>Delivered Monday to Saturday</span></div></li>
         </ul>
       </div>
     </section>
@@ -231,7 +233,7 @@
           <div class="chips" id="tag-chips" role="group" aria-label="Filter" style="margin-top:var(--sp-3)">
             <button type="button" class="chip chip--soft" data-tag="all" aria-pressed="true">Everything</button>
             <button type="button" class="chip chip--soft" data-tag="omega" aria-pressed="false">Omega-3 rich</button>
-            <button type="button" class="chip chip--soft" data-tag="value" aria-pressed="false">Under $10 a portion</button>
+            <button type="button" class="chip chip--soft" data-tag="value" aria-pressed="false">Under UGX 40,000 a portion</button>
             <button type="button" class="chip chip--soft" data-tag="box" aria-pressed="false">Box builder picks</button>
           </div>
         </div>
@@ -249,7 +251,7 @@
         <div class="section-head section-head--center reveal">
           <p class="eyebrow">Build your own</p>
           <h2 id="builder-title">Fill a box with exactly what you like</h2>
-          <p class="lede">Choose 6 or 12 portions. Boxes are 5% off à la carte prices (minimum $69.99), and subscribing takes off another 10%.</p>
+          <p class="lede">Choose 6 or 12 portions. Boxes are 5% off à la carte prices (minimum UGX 300,000), and subscribing takes off another 10%.</p>
         </div>
 
         <div class="builder">
@@ -309,7 +311,7 @@
           <li class="step reveal">
             <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-snow"/></svg></span>
             <span class="step__num">Step 2</span>
-            <h3>Frozen at -40°F</h3>
+            <h3>Frozen at -40°C</h3>
             <p>Every portion is flash-frozen within hours of harvest and vacuum-sealed.</p>
           </li>
           <li class="step reveal">
@@ -338,7 +340,7 @@
             <tbody>
               <tr>
                 <th scope="row">Freezing</th>
-                <td class="compare__yes" data-label="AMC Foods"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Flash-frozen at -40°F within hours of harvest</span></td>
+                <td class="compare__yes" data-label="AMC Foods"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Flash-frozen at -40°C within hours of harvest</span></td>
                 <td class="compare__no" data-label="Grocery counter"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg>Often frozen later, then thawed for display</span></td>
               </tr>
               <tr>
@@ -449,8 +451,8 @@
         </div>
         <div class="faq-list">
           <details class="faq-item" id="faq-shipping">
-            <summary>How does shipping work?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
-            <p>We ship Monday to Thursday so boxes never sit in a depot over a weekend. Orders over $100 ship free; below that, chilled shipping is $18.50. Enter your ZIP code at the top of the page to see your delivery date.</p>
+            <summary>How does delivery work?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>We deliver Monday to Saturday in an insulated cooler with dry ice. Delivery is UGX 10,000 in Kampala, UGX 15,000 in Wakiso, Entebbe and Mukono, and UGX 35,000 to other towns. Orders over UGX 400,000 are delivered free. Choose your delivery area at the top of the page to see your delivery date. <a href="shipping.html">More about delivery</a></p>
           </details>
           <details class="faq-item">
             <summary>What do I do with the dry ice?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
@@ -525,9 +527,9 @@
         <div>
           <h3>Help</h3>
           <ul>
-            <li><a href="shipping.html">Shipping &amp; returns</a></li>
+            <li><a href="shipping.html">Delivery &amp; returns</a></li>
             <li><a href="#faq">FAQ</a></li>
-            <li><button type="button" class="link" data-action="open-zip">Delivery date</button></li>
+            <li><button type="button" class="link" data-action="open-delivery">Delivery areas &amp; fees</button></li>
           </ul>
         </div>
         <div>
@@ -543,14 +545,14 @@
         <div>
           <h3>Contact</h3>
           <ul class="footer__contact">
-            <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"/></svg><a href="tel:0709477864">0709 477 864</a></li>
+            <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"/></svg><a href="tel:+256709477864">0709 477 864</a></li>
             <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:onyangojohnsteven@gmail.com">Email us</a></li>
           </ul>
         </div>
       </div>
       <div class="footer__bottom">
         <p>© <span id="year">2026</span> AMC Foods</p>
-        <p>Prices in USD. Checkout is in demo mode: no payment is taken. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+        <p>Prices in Ugandan shillings (UGX). Checkout is in demo mode: no payment is taken. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
       </div>
     </div>
   </footer>
@@ -584,17 +586,18 @@
     </div>
   </dialog>
 
-  <dialog class="modal modal--sm" id="zip-dialog" aria-labelledby="zip-title">
+  <dialog class="modal modal--sm" id="zone-dialog" aria-labelledby="zone-title">
     <button type="button" class="icon-btn modal__close" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-    <h2 id="zip-title">When will it arrive?</h2>
-    <p class="muted" style="margin:var(--sp-2) 0 var(--sp-6)">We ship Monday to Thursday. Enter your 5-digit ZIP code.</p>
-    <form id="zip-form" novalidate style="display:grid;gap:var(--sp-4)">
-      <div class="field" id="zip-field">
-        <label class="field__label" for="zip-input">ZIP code</label>
-        <div class="field__control"><input class="input" id="zip-input" name="zip" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="postal-code" required aria-describedby="zip-error"></div>
-        <p class="field__error" id="zip-error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span>Enter a 5-digit ZIP code.</span></p>
-      </div>
-      <button type="submit" class="btn btn--primary btn--block">Check delivery date</button>
+    <h2 id="zone-title">Where should we deliver?</h2>
+    <p class="muted" style="margin:var(--sp-2) 0 var(--sp-6)">We deliver Monday to Saturday. Choose your area to see the fee and delivery date.</p>
+    <form id="zone-form" novalidate style="display:grid;gap:var(--sp-4)">
+      <fieldset class="field zone-options" id="zone-field" style="border:0;padding:0;margin:0">
+        <legend class="sr-only">Delivery area</legend>
+        <div id="zone-options" style="display:grid;gap:var(--sp-2)"></div>
+        <p class="field__error" id="zone-error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span>Choose a delivery area.</span></p>
+      </fieldset>
+      <p class="caption muted">Free delivery on orders over UGX 400,000.</p>
+      <button type="submit" class="btn btn--primary btn--block">Save delivery area</button>
     </form>
   </dialog>
 
@@ -627,17 +630,15 @@
             <div class="field"><label class="field__label" for="co-last">Last name</label><div class="field__control"><input class="input" id="co-last" name="lastName" autocomplete="family-name" required aria-describedby="co-last-err"></div><p class="field__error" id="co-last-err">Enter your last name.</p></div>
           </div>
           <div class="field"><label class="field__label" for="co-email">Email</label><div class="field__control"><input class="input" id="co-email" name="email" type="email" autocomplete="email" required aria-describedby="co-email-help co-email-err"></div><p class="field__help" id="co-email-help">For your order confirmation.</p><p class="field__error" id="co-email-err">Enter a valid email address.</p></div>
+          <div class="field"><label class="field__label" for="co-phone">Mobile number</label><div class="field__control"><input class="input" id="co-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0772 123 456" required aria-describedby="co-phone-help co-phone-err"></div><p class="field__help" id="co-phone-help">We call or message this number to arrange delivery.</p><p class="field__error" id="co-phone-err">Enter a Ugandan mobile number, e.g. 0772 123 456.</p></div>
         </fieldset>
 
         <fieldset class="checkout__step" data-step="2" hidden style="border:0;padding:0;margin:0">
           <legend class="sr-only">Delivery address</legend>
           <h3>Delivery</h3>
-          <div class="field"><label class="field__label" for="co-address">Street address</label><div class="field__control"><input class="input" id="co-address" name="address" autocomplete="street-address" required aria-describedby="co-address-err"></div><p class="field__error" id="co-address-err">Enter your street address.</p></div>
-          <div class="field-row field-row--3">
-            <div class="field"><label class="field__label" for="co-city">City</label><div class="field__control"><input class="input" id="co-city" name="city" autocomplete="address-level2" required aria-describedby="co-city-err"></div><p class="field__error" id="co-city-err">Enter your city.</p></div>
-            <div class="field"><label class="field__label" for="co-state">State</label><div class="field__control"><input class="input" id="co-state" name="state" autocomplete="address-level1" maxlength="2" pattern="[A-Za-z]{2}" required aria-describedby="co-state-err"></div><p class="field__error" id="co-state-err">2 letters, e.g. NY.</p></div>
-            <div class="field"><label class="field__label" for="co-zip">ZIP</label><div class="field__control"><input class="input" id="co-zip" name="zip" inputmode="numeric" maxlength="5" pattern="\d{5}" autocomplete="postal-code" required aria-describedby="co-zip-err"></div><p class="field__error" id="co-zip-err">5 digits.</p></div>
-          </div>
+          <div class="field"><label class="field__label" for="co-zone">Delivery area</label><div class="field__control"><select class="select" id="co-zone" name="zone" required aria-describedby="co-zone-err"></select></div><p class="field__error" id="co-zone-err">Choose a delivery area.</p></div>
+          <div class="field"><label class="field__label" for="co-address">Street, building and house number</label><div class="field__control"><input class="input" id="co-address" name="address" autocomplete="street-address" required aria-describedby="co-address-err"></div><p class="field__error" id="co-address-err">Enter your street address.</p></div>
+          <div class="field"><label class="field__label" for="co-area">Area, neighbourhood or town</label><div class="field__control"><input class="input" id="co-area" name="area" autocomplete="address-level2" required aria-describedby="co-area-err"></div><p class="field__error" id="co-area-err">Enter your area or town.</p></div>
           <p class="notice" id="co-delivery" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-truck"/></svg><span></span></p>
         </fieldset>
 

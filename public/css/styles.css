@@ -250,6 +250,16 @@ h3 { font-size: var(--fs-h3); line-height: var(--lh-snug); font-weight: 600; col
 .notice--error { background: var(--c-error-soft); }
 .notice--error .icon { color: var(--c-error); }
 
+/* ── Delivery-area options ──────────────────────────────────────────────── */
+.zone-option { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 1.5px solid var(--c-border-strong); border-radius: var(--r-md); background: var(--c-surface); cursor: pointer; transition: border-color var(--d-fast) var(--ease), background-color var(--d-fast) var(--ease); }
+.zone-option:hover { border-color: var(--c-brand); }
+.zone-option:has(input:checked) { border-color: var(--c-info); background: #f4fafa; }
+.zone-option input { width: 20px; height: 20px; margin: 0; accent-color: var(--c-info); }
+.zone-option strong { display: block; color: var(--c-brand); font-size: var(--fs-small); }
+.zone-option span { font-size: var(--fs-caption); color: var(--c-text-muted); }
+.zone-option .price { font-size: var(--fs-small); white-space: nowrap; }
+.zone-options.is-invalid .field__error { display: flex; }
+
 /* ── Meter ──────────────────────────────────────────────────────────────── */
 .meter { height: 8px; border-radius: var(--r-pill); background: var(--c-surface-sunken); overflow: hidden; }
 .meter > span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--c-info); transition: width var(--d-slow) var(--ease); }

@@ -44,21 +44,30 @@
 - [x] Fixed: after a real order the receipt showed "Delivering to" with no address.
 - [x] Fixed: a non-ASCII admin token of the right length caused a server error instead of a 401.
 
+## Done in v2.3 (Uganda, December 2026)
+
+- [x] Prices in Ugandan shillings (UGX, whole numbers), converted at about 4,300 UGX per US dollar and rounded.
+- [x] Delivery areas instead of US ZIP codes: Kampala, Wakiso/Entebbe/Mukono, other towns. Fee and date per area; dispatch Monday to Saturday.
+- [x] Ugandan mobile number at checkout (stored as +256...), metric weights and Celsius, Uganda copy on every page.
+- [x] Node 22+ (required by supabase-js).
+
 ## Needs the owner
+
+- [ ] Run the new lines at the end of `supabase_schema.sql` in the Supabase SQL editor (`customer_phone` column, wider money columns). Until then the phone number is saved with the address.
+- [ ] Check every UGX price, the delivery fees, the UGX 400,000 free-delivery threshold and the UGX 300,000 box minimum.
 
 - [ ] Real customer reviews to replace the three samples in `public/index.html` (`#reviews`).
 - [ ] Confirm which certifications your suppliers actually hold, if any, before adding badges back.
 - [ ] Your own product photography (the Unsplash photos are stand-ins).
 - [ ] Confirm the product facts in `catalog.js`: origins, harvest methods, "frozen within X hours", nutrition values, and the "arrives frozen or replaced" promise.
-- [ ] Decide on the market: the site is set up for US dollars, US ZIP codes and US carriers.
 - [ ] Social media links for the footer.
 - [ ] Have the Shipping, Privacy and Terms pages reviewed for your jurisdiction. They describe only what the site actually does today. The Terms say you will contact customers about payment before shipping, since checkout takes no payment yet; change that if it isn't how you work.
 
 ## Next
 
-- [ ] **Payments.** Checkout takes no payment. Integrate Stripe Checkout (create the session in `server.js` from `catalog.quote()`).
+- [ ] **Payments.** Checkout takes no payment. For Uganda, use Flutterwave (cards plus MTN and Airtel Mobile Money in UGX): create the payment in `server.js` from `catalog.quote()` and confirm it with a webhook. Keys go in `.env` only.
 - [ ] Order confirmation emails.
-- [ ] Real carrier transit times instead of the rough ZIP rule in `estimateDelivery`.
+- [ ] Confirm delivery zones, fees and days in `DELIVERY_ZONES` (`catalog.js`) against what your riders and courier actually charge.
 - [ ] Subscription management (pause, skip, cancel) once payments exist.
 - [ ] Replace stock Unsplash photos with your own product photography.
 - [ ] Inventory / out-of-stock handling.
