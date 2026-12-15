@@ -212,7 +212,7 @@ app.get('/api/admin/subscribers', requireAdmin, async (req, res) => {
 
 // ─── Fallbacks ───────────────────────────────────────────────────────────────
 app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'Not found.' }));
-app.get('*', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
+app.get('/{*path}', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
 
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {
