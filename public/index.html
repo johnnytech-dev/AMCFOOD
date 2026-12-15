@@ -1,71 +1,109 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>AMC Foods · Wild seafood, frozen at sea, delivered to your door</title>
-  <meta name="description" content="Wild-caught salmon, halibut, scallops, lobster and more, flash-frozen at sea and shipped on dry ice. Build your own box or subscribe and save 10%.">
+  <meta name="description" content="Wild-caught salmon, halibut, scallops, lobster and more, flash-frozen at -40°F and shipped on dry ice. Build a 6 or 12 portion box, or subscribe and save 10%.">
   <meta name="theme-color" content="#0f2a3a">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2a3a'/%3E%3Cpath d='M6 17c3-5 8-7 13-5l5-3v10l-5-3c-5 2-10 0-13-5z' fill='%23e0603a'/%3E%3C/svg%3E">
+  <link rel="canonical" href="https://amcfood.vercel.app/">
+
+  <!-- Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AMC Foods">
+  <meta property="og:title" content="AMC Foods · Wild seafood, frozen at sea">
+  <meta property="og:description" content="Wild-caught fish and shellfish, flash-frozen at -40°F and shipped on dry ice. Free shipping over $100.">
+  <meta property="og:url" content="https://amcfood.vercel.app/">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1200&h=630&q=80">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AMC Foods · Wild seafood, frozen at sea">
+  <meta name="twitter:description" content="Wild-caught fish and shellfish, flash-frozen at -40°F and shipped on dry ice.">
+  <meta name="twitter:image" content="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1200&h=630&q=80">
+
+  <!-- Icons -->
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <!-- Fonts and hero image load first -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1000&q=75" fetchpriority="high">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
+  <script>document.documentElement.classList.remove('no-js');</script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "AMC Foods",
+    "url": "https://amcfood.vercel.app/",
+    "logo": "https://amcfood.vercel.app/icons/icon-512.png",
+    "email": "onyangojohnsteven@gmail.com",
+    "telephone": "0709477864",
+    "description": "Wild seafood, flash-frozen at sea and shipped on dry ice."
+  }
+  </script>
 </head>
 <body>
 
-  <!-- Icon sprite -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
-      <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></symbol>
+      <!-- 24px grid, 1.75 stroke -->
+      <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.25"/><circle cx="17" cy="20" r="1.25"/></symbol>
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
-      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.75"/><circle cx="17.5" cy="18" r="1.75"/></symbol>
       <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5 4.2 17.5M9 3.5l3 2 3-2M9 20.5l3-2 3 2"/></symbol>
       <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></symbol>
       <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
       <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
       <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
       <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
       <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-      <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2 12c3.5-5 9.5-6.5 15-3l5-3v12l-5-3c-5.5 3.5-11.5 2-15-3z"/><circle cx="7.5" cy="11" r=".8" fill="currentColor"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
+      <symbol id="i-chef" viewBox="0 0 24 24"><path d="M7 17h10v3H7zM6.5 13.5A4 4 0 0 1 7.5 6 4.5 4.5 0 0 1 16.5 6a4 4 0 0 1 1 7.5V17h-11z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+      <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2 12c3.5-5 9.5-6.5 15-3l5-3v12l-5-3c-5.5 3.5-11.5 2-15-3z"/><circle cx="7.5" cy="11" r=".75" fill="currentColor"/></symbol>
+      <symbol id="i-logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="currentColor" stroke="none"/><path d="M8 21c4-6.5 11-8.5 17.5-4.5L32 13v15l-6.5-3.5C19 28.5 12 27 8 21z" fill="#e7774f" stroke="none"/><circle cx="14" cy="19.5" r="1.4" fill="currentColor" stroke="none"/></symbol>
     </defs>
   </svg>
 
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Announcement bar -->
-  <div class="topbar">
-    <div class="container topbar__inner">
-      <p class="topbar__msg">
-        <svg class="icon"><use href="#i-truck"/></svg>
-        Free chilled shipping on orders over $100
-      </p>
-      <button type="button" class="topbar__zip" data-action="open-zip">
-        <svg class="icon"><use href="#i-pin"/></svg>
-        <span id="zip-summary">Check your delivery date</span>
-      </button>
+  <!-- Announcement -->
+  <div class="announce" role="region" aria-label="Announcements">
+    <div class="container announce__inner">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-truck"/></svg>
+      <p class="announce__msg" id="announce-msg" aria-live="off">Free chilled shipping on orders over $100</p>
+      <button type="button" class="announce__toggle" id="announce-toggle" aria-pressed="false" aria-label="Pause announcements"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pause"/></svg></button>
     </div>
   </div>
 
   <!-- Header -->
   <header class="header" id="header">
     <div class="container header__inner">
-      <a href="#top" class="brand" aria-label="AMC Foods home">
-        <span class="brand__mark"><svg class="icon"><use href="#i-fish"/></svg></span>
-        <span class="brand__text">
-          <span class="brand__name">AMC Foods</span>
-          <span class="brand__tag">Wild seafood, frozen at sea</span>
-        </span>
+      <a href="#top" class="logo" aria-label="AMC Foods, home">
+        <svg viewBox="0 0 172 40" aria-hidden="true" style="color:var(--c-brand)">
+          <use href="#i-logo" width="40" height="40"/>
+          <text x="50" y="27" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="22" fill="currentColor" stroke="none">AMC Foods</text>
+        </svg>
       </a>
 
-      <nav class="nav" id="nav" aria-label="Main">
+      <nav class="nav" aria-label="Main">
         <a href="#shop">Shop</a>
         <a href="#box-builder">Build a box</a>
         <a href="#subscriptions">Subscriptions</a>
@@ -75,183 +113,254 @@
 
       <div class="header__actions">
         <label class="search" for="search-input">
-          <svg class="icon"><use href="#i-search"/></svg>
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
           <span class="sr-only">Search seafood</span>
-          <input id="search-input" type="search" placeholder="Search salmon, scallops…" autocomplete="off">
+          <input id="search-input" type="search" placeholder="Search seafood" autocomplete="off" data-search>
         </label>
-        <button type="button" class="cart-btn" data-action="open-cart" aria-label="Open cart">
-          <svg class="icon"><use href="#i-cart"/></svg>
-          <span class="cart-btn__label">Cart</span>
-          <span class="cart-btn__count" id="cart-count">0</span>
+        <button type="button" class="zip-pill" data-action="open-zip">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>
+          <span class="zip-summary">Check delivery</span>
         </button>
-        <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Menu">
-          <svg class="icon"><use href="#i-menu"/></svg>
+        <button type="button" class="cart-btn" data-action="open-cart" aria-label="Cart, 0 items" id="cart-btn">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-cart"/></svg>
+          <span class="cart-btn__label">Cart</span>
+          <span class="cart-btn__count" id="cart-count" aria-hidden="true">0</span>
+        </button>
+        <button type="button" class="icon-btn icon-btn--outline menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
       </div>
     </div>
   </header>
 
+  <!-- Mobile menu -->
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="menu__top">
+      <a href="#top" class="logo" aria-label="AMC Foods, home" data-close-menu>
+        <svg viewBox="0 0 172 40" aria-hidden="true" style="height:34px;width:auto;color:var(--c-brand)"><use href="#i-logo" width="40" height="40"/><text x="50" y="27" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="22" fill="currentColor">AMC Foods</text></svg>
+      </a>
+      <button type="button" class="icon-btn icon-btn--outline" data-close-menu aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <label class="search" for="menu-search">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
+      <span class="sr-only">Search seafood</span>
+      <input id="menu-search" type="search" placeholder="Search seafood" autocomplete="off" data-search>
+    </label>
+    <nav class="menu__nav" aria-label="Mobile">
+      <a href="#shop" data-close-menu>Shop <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a href="#box-builder" data-close-menu>Build a box <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a href="#subscriptions" data-close-menu>Subscriptions <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a href="#sourcing" data-close-menu>Sourcing <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a href="#recipes" data-close-menu>Recipes <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a href="#faq" data-close-menu>Help &amp; FAQ <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </nav>
+    <div class="menu__foot">
+      <button type="button" class="btn btn--ghost btn--block" data-action="open-zip"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg><span class="zip-summary">Check delivery</span></button>
+      <a class="btn btn--ghost btn--block" href="tel:0709477864"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"/></svg>0709 477 864</a>
+    </div>
+  </div>
+
   <main id="main">
 
     <!-- Hero -->
-    <section class="hero" id="top">
+    <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="container hero__grid">
-        <div class="hero__copy">
-          <p class="eyebrow eyebrow--light">Direct from the fishery</p>
-          <h1>Wild seafood, frozen at sea, delivered&nbsp;to your door.</h1>
-          <p class="hero__lede">
-            Wild-caught fish and shellfish, portioned and flash-frozen at -40°F within hours of harvest,
-            then shipped on dry ice. If it doesn't arrive frozen, we replace it.
-          </p>
+        <div>
+          <p class="eyebrow eyebrow--inverse">Direct from named wild fisheries</p>
+          <h1 id="hero-title">Wild seafood, frozen at sea, delivered to your door.</h1>
+          <p class="hero__promise">Portioned and flash-frozen within hours of harvest, then shipped on dry ice, so it cooks like the day it was caught.</p>
           <div class="hero__ctas">
-            <a href="#shop" class="btn btn--coral btn--lg">Shop the catch</a>
-            <a href="#box-builder" class="btn btn--ghost-light btn--lg">Build a box <span class="pill pill--coral">Save 10%</span></a>
+            <a href="#shop" class="btn btn--primary btn--lg">Shop the catch</a>
+            <a href="#box-builder" class="btn btn--inverse btn--lg">Build a box, save 10%</a>
           </div>
-          <dl class="hero__facts">
-            <div><dt>No additives</dt><dd>No STPP, no added water</dd></div>
-            <div><dt>-40°F</dt><dd>Frozen within hours</dd></div>
-            <div><dt>Dry ice</dt><dd>Arrives frozen solid</dd></div>
-          </dl>
+          <ul class="hero__proof">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-snow"/></svg><span><strong>-40°F</strong>Flash-frozen</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>No additives</strong>No STPP, no added water</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg><span><strong>Arrives frozen</strong>Or we replace it</span></li>
+          </ul>
         </div>
 
-        <article class="feature-card" id="featured-card" aria-label="Featured catch"></article>
+        <div class="hero__media">
+          <div class="hero__img">
+            <img src="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1000&q=75"
+                 srcset="https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=600&q=75 600w, https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1000&q=75 1000w, https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=1400&q=75 1400w"
+                 sizes="(min-width: 900px) 46vw, 100vw" width="1000" height="800"
+                 alt="Seared wild sockeye salmon fillet on a dark plate" fetchpriority="high" loading="eager" decoding="async">
+          </div>
+          <div class="feature-card" id="featured-card" aria-label="Featured product"></div>
+        </div>
       </div>
     </section>
 
     <!-- Trust strip -->
     <section class="trust" aria-label="Our promises">
-      <div class="container trust__grid">
-        <div class="trust__item"><svg class="icon"><use href="#i-wave"/></svg><div><strong>Sustainably sourced</strong><span>Certified wild fisheries</span></div></div>
-        <div class="trust__item"><svg class="icon"><use href="#i-snow"/></svg><div><strong>Flash-frozen at sea</strong><span>Locked in at peak freshness</span></div></div>
-        <div class="trust__item"><svg class="icon"><use href="#i-shield"/></svg><div><strong>Nothing added</strong><span>No phosphates or water weight</span></div></div>
-        <div class="trust__item"><svg class="icon"><use href="#i-box"/></svg><div><strong>Frozen-arrival guarantee</strong><span>Or we replace it free</span></div></div>
+      <div class="container">
+        <ul class="trust__list">
+          <li class="trust__item"><svg class="icon" aria-hidden="true"><use href="#i-wave"/></svg><div><strong>Named wild fisheries</strong><span>Traceable from boat to box</span></div></li>
+          <li class="trust__item"><svg class="icon" aria-hidden="true"><use href="#i-snow"/></svg><div><strong>Frozen within hours</strong><span>Texture and flavour locked in</span></div></li>
+          <li class="trust__item"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><div><strong>Nothing added</strong><span>No phosphates or water weight</span></div></li>
+          <li class="trust__item"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><div><strong>Free shipping over $100</strong><span>Ships Monday to Thursday</span></div></li>
+        </ul>
       </div>
     </section>
 
     <!-- Shop -->
-    <section class="section" id="shop">
+    <section class="section" id="shop" aria-labelledby="shop-title">
       <div class="container">
-        <div class="section__head section__head--split">
-          <div>
-            <p class="eyebrow">The catch</p>
-            <h2>Shop wild seafood</h2>
-            <p class="section__lede">Individually portioned and vacuum-sealed. Ready to sear, bake, grill, or eat raw.</p>
-          </div>
-          <label class="select-wrap">
-            <span>Sort</span>
-            <select id="sort-select">
-              <option value="popular">Most popular</option>
-              <option value="price-asc">Price per portion: low to high</option>
-              <option value="price-desc">Price per portion: high to low</option>
-              <option value="rating">Highest rated</option>
-            </select>
-          </label>
+        <div class="section-head">
+          <p class="eyebrow">The catch</p>
+          <h2 id="shop-title">Shop wild seafood</h2>
+          <p class="lede">Individually portioned and vacuum-sealed. Ready to sear, bake, grill or eat raw.</p>
         </div>
 
-        <div class="filters">
-          <div class="chips" id="category-chips" role="group" aria-label="Category"></div>
-          <div class="chips chips--small" id="tag-chips" role="group" aria-label="Filter">
-            <button type="button" class="chip is-active" data-tag="all" aria-pressed="true">Everything</button>
-            <button type="button" class="chip" data-tag="omega" aria-pressed="false">Omega-3 rich</button>
-            <button type="button" class="chip" data-tag="top" aria-pressed="false">Top rated</button>
-            <button type="button" class="chip" data-tag="value" aria-pressed="false">Under $10 a portion</button>
+        <div class="filterbar" id="filterbar">
+          <div class="filterbar__row">
+            <div class="chips" id="category-chips" role="group" aria-label="Category"></div>
+            <div class="filterbar__meta">
+              <p class="filterbar__count" id="results-count" aria-live="polite"></p>
+              <label class="sort">
+                <span>Sort</span>
+                <select class="select select--sm" id="sort-select">
+                  <option value="featured">Featured</option>
+                  <option value="price-asc">Price per portion: low to high</option>
+                  <option value="price-desc">Price per portion: high to low</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="chips" id="tag-chips" role="group" aria-label="Filter" style="margin-top:var(--sp-3)">
+            <button type="button" class="chip chip--soft" data-tag="all" aria-pressed="true">Everything</button>
+            <button type="button" class="chip chip--soft" data-tag="omega" aria-pressed="false">Omega-3 rich</button>
+            <button type="button" class="chip chip--soft" data-tag="value" aria-pressed="false">Under $10 a portion</button>
+            <button type="button" class="chip chip--soft" data-tag="box" aria-pressed="false">Box builder picks</button>
           </div>
         </div>
 
-        <p class="results-note" id="results-note" aria-live="polite"></p>
-        <div class="product-grid" id="product-grid"></div>
+        <div class="product-grid" id="product-grid" aria-busy="true">
+          <div class="skeleton skeleton--card"></div><div class="skeleton skeleton--card"></div>
+          <div class="skeleton skeleton--card"></div><div class="skeleton skeleton--card"></div>
+        </div>
       </div>
     </section>
 
     <!-- Box builder -->
-    <section class="section section--sand" id="box-builder">
+    <section class="section section--sunken" id="box-builder" aria-labelledby="builder-title">
       <div class="container">
-        <div class="section__head section__head--center">
+        <div class="section-head section-head--center reveal">
           <p class="eyebrow">Build your own</p>
-          <h2>Fill a box with exactly what you like</h2>
-          <p class="section__lede">Pick 6 or 12 portions from our range. Boxes get 5% off à la carte prices, and subscribing takes off another 10%.</p>
+          <h2 id="builder-title">Fill a box with exactly what you like</h2>
+          <p class="lede">Choose 6 or 12 portions. Boxes are 5% off à la carte prices (minimum $69.99), and subscribing takes off another 10%.</p>
         </div>
 
         <div class="builder">
           <div class="builder__controls">
             <div class="segmented" role="group" aria-label="Box size">
-              <button type="button" data-box-size="12" class="is-active" aria-pressed="true">12 portions</button>
+              <button type="button" data-box-size="12" aria-pressed="true">12 portions</button>
               <button type="button" data-box-size="6" aria-pressed="false">6 portions</button>
             </div>
             <div class="segmented" role="group" aria-label="Purchase type">
-              <button type="button" data-box-sub="1" class="is-active" aria-pressed="true">Subscribe &amp; save 10%</button>
+              <button type="button" data-box-sub="1" aria-pressed="true">Subscribe, save 10%</button>
               <button type="button" data-box-sub="0" aria-pressed="false">One-time</button>
             </div>
           </div>
 
-          <div class="builder__summary">
-            <div>
-              <p class="builder__count" id="box-count">0 of 12 portions</p>
-              <p class="builder__hint" id="box-hint"></p>
-              <div class="meter" aria-hidden="true"><span id="box-meter"></span></div>
+          <div class="builder__main">
+            <div class="builder__panel">
+              <div class="builder__status">
+                <p class="builder__count" id="box-count" aria-live="polite">0 of 12 portions</p>
+                <p class="builder__hint" id="box-hint"></p>
+              </div>
+              <div class="meter builder__meter" role="progressbar" aria-label="Box filled" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" id="box-meter"><span></span></div>
+              <div class="slots" id="box-slots" data-size="12" aria-hidden="true"></div>
             </div>
-            <div class="builder__price">
-              <span class="builder__price-label">Box price</span>
-              <strong id="box-price">$0.00</strong>
-              <span class="builder__price-note" id="box-price-note"></span>
-            </div>
-            <div class="builder__actions">
-              <button type="button" class="btn btn--quiet" data-action="clear-box">Clear</button>
-              <button type="button" class="btn btn--coral" id="box-add" data-action="add-box">Add box to cart</button>
-            </div>
+            <div class="pick-grid" id="box-grid"></div>
           </div>
 
-          <div class="slots" id="box-slots" aria-hidden="true"></div>
-          <div class="builder__grid" id="box-grid"></div>
+          <aside class="summary-bar" id="box-summary" aria-label="Box summary">
+            <div class="summary-bar__price">
+              <span class="caption muted">Box price</span>
+              <strong id="box-price">—</strong>
+            </div>
+            <p class="summary-bar__note" id="box-price-note" aria-live="polite"></p>
+            <div class="summary-bar__actions">
+              <button type="button" class="btn btn--ghost btn--sm" data-action="clear-box" id="box-clear">Clear</button>
+              <button type="button" class="btn btn--primary" id="box-add" data-action="add-box" aria-describedby="box-add-help">Add box</button>
+            </div>
+            <p class="summary-bar__help" id="box-add-help"></p>
+          </aside>
         </div>
       </div>
     </section>
 
     <!-- How it works -->
-    <section class="section section--ink">
+    <section class="section section--brand" aria-labelledby="how-title">
       <div class="container">
-        <div class="section__head section__head--center">
-          <p class="eyebrow eyebrow--light">How it works</p>
-          <h2>From cold water to your table in three steps</h2>
+        <div class="section-head reveal">
+          <p class="eyebrow eyebrow--inverse">How it works</p>
+          <h2 id="how-title">From cold water to your table</h2>
         </div>
         <ol class="steps">
-          <li>
-            <span class="steps__num">1</span>
+          <li class="step reveal">
+            <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-fish"/></svg></span>
+            <span class="step__num">Step 1</span>
             <h3>Choose your catch</h3>
-            <p>Order à la carte, build a 6 or 12 portion box, or subscribe to a curated box.</p>
+            <p>Order by the pack, build a 6 or 12 portion box, or subscribe to a curated box.</p>
           </li>
-          <li>
-            <span class="steps__num">2</span>
+          <li class="step reveal">
+            <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-snow"/></svg></span>
+            <span class="step__num">Step 2</span>
             <h3>Frozen at -40°F</h3>
-            <p>Each portion is flash-frozen within hours of harvest and vacuum-sealed, so flavour and texture hold.</p>
+            <p>Every portion is flash-frozen within hours of harvest and vacuum-sealed.</p>
           </li>
-          <li>
-            <span class="steps__num">3</span>
-            <h3>Shipped on dry ice</h3>
-            <p>Packed in a recyclable insulated cooler with dry ice. It arrives frozen solid, guaranteed.</p>
+          <li class="step reveal">
+            <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span>
+            <span class="step__num">Step 3</span>
+            <h3>Delivered on dry ice</h3>
+            <p>An insulated cooler with dry ice keeps it frozen solid until it reaches your door.</p>
           </li>
         </ol>
       </div>
     </section>
 
     <!-- Comparison -->
-    <section class="section">
-      <div class="container container--narrow">
-        <div class="section__head section__head--center">
+    <section class="section" aria-labelledby="compare-title">
+      <div class="container--narrow">
+        <div class="section-head section-head--center reveal">
           <p class="eyebrow">The difference</p>
-          <h2>Why not just buy it at the store?</h2>
+          <h2 id="compare-title">Why not just buy it at the store?</h2>
         </div>
-        <div class="table-wrap">
+        <div class="compare-wrap reveal">
           <table class="compare">
+            <caption class="sr-only">AMC Foods compared with a typical grocery seafood counter</caption>
             <thead>
-              <tr><th scope="col"></th><th scope="col" class="compare__us">AMC Foods</th><th scope="col">Typical grocery counter</th></tr>
+              <tr><th scope="col"><span class="sr-only">Factor</span></th><th scope="col" class="compare__us">AMC Foods</th><th scope="col">Typical grocery counter</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Freezing</th><td class="compare__us">Flash-frozen at -40°F within hours</td><td>Slow-frozen days after catch, often thawed for display</td></tr>
-              <tr><th scope="row">Additives</th><td class="compare__us">None. No STPP, no added water</td><td>Often soaked in phosphates to add weight</td></tr>
-              <tr><th scope="row">Traceability</th><td class="compare__us">Traced to a named fishery</td><td>Mixed lots, vague country labels</td></tr>
-              <tr><th scope="row">Packaging</th><td class="compare__us">Vacuum-sealed single portions</td><td>Loose on melting ice</td></tr>
-              <tr><th scope="row">Guarantee</th><td class="compare__us">Replacement or refund</td><td>Rarely refundable once opened</td></tr>
+              <tr>
+                <th scope="row">Freezing</th>
+                <td class="compare__yes" data-label="AMC Foods"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Flash-frozen at -40°F within hours of harvest</span></td>
+                <td class="compare__no" data-label="Grocery counter"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg>Often frozen later, then thawed for display</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Additives</th>
+                <td class="compare__yes" data-label="AMC Foods"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>None. No STPP, no added water</span></td>
+                <td class="compare__no" data-label="Grocery counter"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg>Sometimes soaked in phosphates, which adds water weight</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Traceability</th>
+                <td class="compare__yes" data-label="AMC Foods"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Named fishery for every product</span></td>
+                <td class="compare__no" data-label="Grocery counter"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg>Often only a country of origin</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Packaging</th>
+                <td class="compare__yes" data-label="AMC Foods"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Vacuum-sealed single portions</span></td>
+                <td class="compare__no" data-label="Grocery counter"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg>Loose, wrapped at the counter</span></td>
+              </tr>
+              <tr>
+                <th scope="row">If something's wrong</th>
+                <td class="compare__yes" data-label="AMC Foods"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Replacement or refund if it arrives thawed</span></td>
+                <td class="compare__no" data-label="Grocery counter"><span class="compare__cell"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg>Store policy varies</span></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -259,239 +368,312 @@
     </section>
 
     <!-- Curated boxes -->
-    <section class="section section--sand" id="subscriptions">
+    <section class="section section--sunken" id="subscriptions" aria-labelledby="boxes-title">
       <div class="container">
-        <div class="section__head section__head--center">
+        <div class="section-head section-head--center reveal">
           <p class="eyebrow">Curated boxes</p>
-          <h2>Let our fishmongers choose</h2>
-          <p class="section__lede">Ready-made boxes, one-time or every two weeks. Pause, change or cancel a subscription any time.</p>
+          <h2 id="boxes-title">Let our fishmongers choose</h2>
+          <p class="lede">Ready-made boxes, once or every two weeks. Pause, change or cancel a subscription any time.</p>
         </div>
         <div class="box-grid" id="curated-grid"></div>
       </div>
     </section>
 
     <!-- Sourcing -->
-    <section class="section" id="sourcing">
+    <section class="section" id="sourcing" aria-labelledby="sourcing-title">
       <div class="container">
-        <div class="section__head section__head--split">
+        <div class="section-head section-head--split reveal">
           <div>
             <p class="eyebrow">Sourcing</p>
-            <h2>We know where every fillet comes from</h2>
+            <h2 id="sourcing-title">We know where every fillet comes from</h2>
           </div>
-          <p class="section__lede section__lede--side">
-            We buy from fisheries we know by name, and freeze the catch at sea instead of letting it sit on ice for days.
-            That's what keeps the flavour, the texture and the omega-3s.
-          </p>
+          <p class="lede">We buy from fisheries we can name and freeze the catch at sea, instead of letting it sit on ice for days.</p>
         </div>
         <div class="origin-grid" id="origin-grid"></div>
+
+        <div class="timeline reveal" aria-labelledby="cold-title">
+          <div>
+            <p class="eyebrow eyebrow--inverse">Cold chain</p>
+            <h3 id="cold-title" style="font-family:var(--font-serif);font-size:var(--fs-h2)">How it stays frozen</h3>
+          </div>
+          <ol class="timeline__list" id="cold-chain"></ol>
+        </div>
       </div>
     </section>
 
     <!-- Reviews -->
-    <section class="section section--sand" id="reviews">
+    <section class="section section--sunken" id="reviews" aria-labelledby="reviews-title">
       <div class="container">
-        <div class="section__head section__head--center">
+        <div class="section-head section-head--center reveal">
           <p class="eyebrow">Reviews</p>
-          <h2>What customers say</h2>
+          <h2 id="reviews-title">What customers say</h2>
+          <p class="notice" style="justify-self:center"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span>These are sample reviews that show the layout. Real customer reviews will replace them.</span></p>
         </div>
         <div class="review-grid">
-          <figure class="review">
-            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
-            <blockquote>“I've ordered salmon from three online companies and this is in a league of its own. The sockeye's colour and flavour are stunning, and it arrived frozen solid.”</blockquote>
-            <figcaption>Sarah M. · Austin, TX</figcaption>
+          <figure class="review reveal">
+            <span class="tag tag--neutral" style="align-self:flex-start">Sample</span>
+            <blockquote>“The sockeye's colour and flavour were stunning, and it arrived frozen solid.”</blockquote>
+            <figcaption><span class="avatar" aria-hidden="true">SM</span><span><span class="review__name">Sarah M.</span><br><span class="muted">Austin, TX</span></span></figcaption>
           </figure>
-          <figure class="review">
-            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
-            <blockquote>“These dry-pack scallops don't weep water in the pan. They sear golden in two minutes. Restaurant quality at home.”</blockquote>
-            <figcaption>Michael D. · Chicago, IL</figcaption>
+          <figure class="review reveal">
+            <span class="tag tag--neutral" style="align-self:flex-start">Sample</span>
+            <blockquote>“The dry-pack scallops didn't weep any water. They seared golden in two minutes.”</blockquote>
+            <figcaption><span class="avatar" aria-hidden="true">MD</span><span><span class="review__name">Michael D.</span><br><span class="muted">Chicago, IL</span></span></figcaption>
           </figure>
-          <figure class="review">
-            <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
-            <blockquote>“I called about delivery for our anniversary dinner. A real person answered straight away and made sure the box arrived on time.”</blockquote>
-            <figcaption>Elena R. · Seattle, WA</figcaption>
+          <figure class="review reveal">
+            <span class="tag tag--neutral" style="align-self:flex-start">Sample</span>
+            <blockquote>“I called about delivery for an anniversary dinner and the box arrived right on time.”</blockquote>
+            <figcaption><span class="avatar" aria-hidden="true">ER</span><span><span class="review__name">Elena R.</span><br><span class="muted">Seattle, WA</span></span></figcaption>
           </figure>
         </div>
       </div>
     </section>
 
     <!-- Recipes -->
-    <section class="section" id="recipes">
+    <section class="section" id="recipes" aria-labelledby="recipes-title">
       <div class="container">
-        <div class="section__head">
+        <div class="section-head reveal">
           <p class="eyebrow">Recipes</p>
-          <h2>Simple ways to cook it well</h2>
+          <h2 id="recipes-title">Simple ways to cook it well</h2>
         </div>
         <div class="recipe-grid" id="recipe-grid"></div>
       </div>
     </section>
 
+    <!-- FAQ -->
+    <section class="section section--sunken" id="faq" aria-labelledby="faq-title">
+      <div class="container--narrow">
+        <div class="section-head reveal">
+          <p class="eyebrow">Help</p>
+          <h2 id="faq-title">Questions, answered</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" id="faq-shipping">
+            <summary>How does shipping work?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>We ship Monday to Thursday so boxes never sit in a depot over a weekend. Orders over $100 ship free; below that, chilled shipping is $18.50. Enter your ZIP code at the top of the page to see your delivery date.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What do I do with the dry ice?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Don't touch it with bare hands. Leave the cooler open in a ventilated spot and the dry ice will disappear on its own. Never put it in a sealed container or down a drain.</p>
+          </details>
+          <details class="faq-item" id="faq-returns">
+            <summary>What if my order arrives thawed?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>Email us a photo within 24 hours of delivery and we'll replace it or refund you.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do subscriptions work?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>A subscription delivers the same box every two weeks at 10% off. You can pause, change or cancel it at any time by contacting us.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Which promo codes can I use?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <p>AMC10 takes 10% off, AMC15 takes 15% off, and FREESHIP gives free shipping. One code per order.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="section" aria-labelledby="news-title">
+      <div class="container">
+        <div class="newsletter reveal">
+          <div>
+            <p class="eyebrow">Newsletter</p>
+            <h2 id="news-title">10% off your first box</h2>
+            <p class="muted" style="margin-top:var(--sp-2)">Seasonal arrivals and recipes, about twice a month. Unsubscribe any time.</p>
+          </div>
+          <div>
+            <form class="newsletter__form" id="newsletter-form" novalidate>
+              <div class="field" id="newsletter-field">
+                <label class="sr-only" for="newsletter-email">Email address</label>
+                <div class="newsletter__row">
+                  <div class="field__control" style="flex:1"><input class="input" id="newsletter-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="newsletter-error"></div>
+                  <button type="submit" class="btn btn--primary">Subscribe</button>
+                </div>
+                <p class="field__error" id="newsletter-error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span>Enter a valid email address.</span></p>
+              </div>
+            </form>
+            <div class="newsletter__done" id="newsletter-done" role="status" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+              <p id="newsletter-done-msg">You're subscribed. Use code AMC10 for 10% off your first box.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
   <footer class="footer">
     <div class="container">
-      <div class="footer__top">
+      <div class="footer__grid">
         <div class="footer__brand">
-          <a href="#top" class="brand brand--light">
-            <span class="brand__mark"><svg class="icon"><use href="#i-fish"/></svg></span>
-            <span class="brand__text"><span class="brand__name">AMC Foods</span><span class="brand__tag">Wild seafood, frozen at sea</span></span>
+          <a href="#top" class="logo" aria-label="AMC Foods, home">
+            <svg viewBox="0 0 172 40" aria-hidden="true" style="height:34px;width:auto;color:#fff"><use href="#i-logo" width="40" height="40" style="color:#1a4157"/><text x="50" y="27" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="22" fill="currentColor">AMC Foods</text></svg>
           </a>
-          <p>Wild, sustainably sourced seafood, flash-frozen at peak season and shipped to your door on dry ice.</p>
-          <ul class="footer__contact">
-            <li><svg class="icon"><use href="#i-phone"/></svg><a href="tel:0709477864">0709 477 864</a></li>
-            <li><svg class="icon"><use href="#i-mail"/></svg><a href="mailto:onyangojohnsteven@gmail.com">onyangojohnsteven@gmail.com</a></li>
-          </ul>
+          <p>Wild seafood, flash-frozen at sea and shipped to your door on dry ice.</p>
         </div>
-
-        <form class="newsletter" id="newsletter-form" novalidate>
-          <h3>10% off your first box</h3>
-          <p>Get the weekly catch report, seasonal arrivals and recipes. Unsubscribe any time.</p>
-          <div class="newsletter__row">
-            <label class="sr-only" for="newsletter-email">Email address</label>
-            <input id="newsletter-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
-            <button type="submit" class="btn btn--coral">Subscribe</button>
-          </div>
-          <p class="form-msg" id="newsletter-msg" role="status"></p>
-        </form>
-      </div>
-
-      <div class="footer__links">
         <div>
-          <h4>Shop</h4>
+          <h3>Shop</h3>
           <ul>
             <li><a href="#shop" data-category="fish">Wild fish</a></li>
             <li><a href="#shop" data-category="shellfish">Shellfish</a></li>
             <li><a href="#shop" data-category="sashimi">Sashimi grade</a></li>
-            <li><a href="#shop" data-category="smoked">Smoked</a></li>
+            <li><a href="#box-builder">Build a box</a></li>
+            <li><a href="#subscriptions">Subscriptions</a></li>
           </ul>
         </div>
         <div>
-          <h4>Boxes</h4>
+          <h3>Help</h3>
           <ul>
-            <li><a href="#box-builder">Build your own</a></li>
-            <li><a href="#subscriptions">Curated boxes</a></li>
+            <li><a href="#faq-shipping" data-open-faq>Shipping</a></li>
+            <li><a href="#faq-returns" data-open-faq>Returns &amp; refunds</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><button type="button" class="link" data-action="open-zip">Delivery date</button></li>
           </ul>
         </div>
         <div>
-          <h4>Help</h4>
+          <h3>Company</h3>
           <ul>
-            <li><button type="button" class="linklike" data-action="open-zip">Check delivery date</button></li>
-            <li><a href="#faq-shipping">Shipping &amp; dry ice</a></li>
-            <li><a href="mailto:onyangojohnsteven@gmail.com">Contact us</a></li>
-          </ul>
-        </div>
-        <div>
-          <h4>About</h4>
-          <ul>
-            <li><a href="#sourcing">Where our fish comes from</a></li>
+            <li><a href="#sourcing">Sourcing</a></li>
             <li><a href="#recipes">Recipes</a></li>
             <li><a href="#reviews">Reviews</a></li>
           </ul>
         </div>
+        <div>
+          <h3>Contact</h3>
+          <ul class="footer__contact">
+            <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"/></svg><a href="tel:0709477864">0709 477 864</a></li>
+            <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:onyangojohnsteven@gmail.com">Email us</a></li>
+          </ul>
+        </div>
       </div>
-
-      <details class="faq" id="faq-shipping">
-        <summary>Shipping &amp; dry ice FAQ</summary>
-        <p>We ship Monday to Thursday so boxes never sit in a depot over a weekend. Orders over $100 ship free; below that, chilled shipping is $18.50.</p>
-        <p>Every box is packed in a recyclable insulated cooler with dry ice. Don't touch dry ice with bare hands; leave the lid open in a ventilated spot and it will disappear on its own.</p>
-        <p>If anything arrives thawed, email us a photo within 24 hours and we'll replace it or refund you.</p>
-      </details>
-
       <div class="footer__bottom">
-        <p>© <span id="year">2026</span> AMC Foods. All rights reserved.</p>
+        <p>© <span id="year">2026</span> AMC Foods</p>
+        <p>Prices in USD. Checkout is in demo mode: no payment is taken.</p>
       </div>
     </div>
   </footer>
 
   <!-- ========== Dialogs ========== -->
 
-  <!-- Cart drawer -->
   <dialog class="drawer" id="cart-dialog" aria-labelledby="cart-title">
     <div class="drawer__panel">
-      <header class="drawer__head">
-        <h2 id="cart-title">Your cart <span class="muted" id="cart-items-label"></span></h2>
-        <button type="button" class="icon-btn" data-close aria-label="Close cart"><svg class="icon"><use href="#i-close"/></svg></button>
-      </header>
-
-      <div class="ship-progress">
+      <div class="drawer__head">
+        <h2 id="cart-title">Your cart</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close cart"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="drawer__ship" id="ship-progress">
         <p id="ship-progress-label"></p>
-        <div class="meter meter--thin" aria-hidden="true"><span id="ship-progress-bar"></span></div>
+        <div class="meter" role="progressbar" aria-label="Progress to free shipping" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ship-meter"><span></span></div>
       </div>
-
       <div class="drawer__body">
-        <ul class="cart-lines" id="cart-lines"></ul>
-        <div class="addons" id="cart-addons"></div>
+        <ul class="lines" id="cart-lines"></ul>
+        <div id="cart-addons"></div>
       </div>
-
-      <footer class="drawer__foot">
+      <div class="drawer__foot" id="cart-foot">
         <form class="promo" id="promo-form">
           <label class="sr-only" for="promo-input">Promo code</label>
-          <input id="promo-input" type="text" placeholder="Promo code" autocomplete="off" spellcheck="false">
-          <button type="submit" class="btn btn--quiet">Apply</button>
+          <input class="input" id="promo-input" type="text" placeholder="Promo code" autocomplete="off" spellcheck="false" aria-describedby="promo-msg">
+          <button type="submit" class="btn btn--ghost btn--sm">Apply</button>
         </form>
         <p class="form-msg" id="promo-msg" role="status"></p>
         <dl class="totals" id="cart-totals"></dl>
-        <button type="button" class="btn btn--coral btn--block btn--lg" id="checkout-btn" data-action="checkout">
-          Checkout <svg class="icon"><use href="#i-arrow"/></svg>
-        </button>
-      </footer>
+        <button type="button" class="btn btn--primary btn--block btn--lg" id="checkout-btn" data-action="checkout">Checkout <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
     </div>
   </dialog>
 
-  <!-- ZIP dialog -->
   <dialog class="modal modal--sm" id="zip-dialog" aria-labelledby="zip-title">
-    <form method="dialog" class="modal__close-form"><button class="icon-btn" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></form>
+    <button type="button" class="icon-btn modal__close" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     <h2 id="zip-title">When will it arrive?</h2>
-    <p class="muted">Enter your 5-digit ZIP code. We ship Monday to Thursday.</p>
-    <form id="zip-form" class="stack" novalidate>
-      <label class="field">
-        <span>ZIP code</span>
-        <input id="zip-input" name="zip" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="postal-code" required>
-      </label>
-      <p class="form-msg" id="zip-msg" role="status"></p>
-      <button type="submit" class="btn btn--coral btn--block">Check delivery date</button>
+    <p class="muted" style="margin:var(--sp-2) 0 var(--sp-6)">We ship Monday to Thursday. Enter your 5-digit ZIP code.</p>
+    <form id="zip-form" novalidate style="display:grid;gap:var(--sp-4)">
+      <div class="field" id="zip-field">
+        <label class="field__label" for="zip-input">ZIP code</label>
+        <div class="field__control"><input class="input" id="zip-input" name="zip" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="postal-code" required aria-describedby="zip-error"></div>
+        <p class="field__error" id="zip-error"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span>Enter a 5-digit ZIP code.</span></p>
+      </div>
+      <button type="submit" class="btn btn--primary btn--block">Check delivery date</button>
     </form>
   </dialog>
 
-  <!-- Product dialog -->
-  <dialog class="modal modal--lg" id="product-dialog" aria-label="Product details">
-    <form method="dialog" class="modal__close-form"><button class="icon-btn" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></form>
+  <dialog class="modal modal--lg" id="product-dialog" aria-labelledby="pdp-title">
+    <button type="button" class="icon-btn modal__close" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     <div id="product-dialog-body"></div>
   </dialog>
 
-  <!-- Checkout dialog -->
-  <dialog class="modal" id="checkout-dialog" aria-labelledby="checkout-title">
-    <form method="dialog" class="modal__close-form"><button class="icon-btn" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></form>
-    <h2 id="checkout-title">Checkout</h2>
-    <p class="notice">This is a demo store: placing an order records it, but no payment is taken.</p>
-    <form id="checkout-form" class="stack" novalidate>
-      <div class="field-row">
-        <label class="field"><span>First name</span><input name="firstName" autocomplete="given-name" required></label>
-        <label class="field"><span>Last name</span><input name="lastName" autocomplete="family-name" required></label>
-      </div>
-      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
-      <label class="field"><span>Street address</span><input name="address" autocomplete="street-address" required></label>
-      <div class="field-row field-row--3">
-        <label class="field"><span>City</span><input name="city" autocomplete="address-level2" required></label>
-        <label class="field"><span>State</span><input name="state" autocomplete="address-level1" maxlength="2" required></label>
-        <label class="field"><span>ZIP</span><input name="zip" inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="postal-code" required></label>
-      </div>
-      <div class="checkout-summary" id="checkout-summary"></div>
-      <p class="form-msg form-msg--error" id="checkout-msg" role="alert"></p>
-      <button type="submit" class="btn btn--coral btn--block btn--lg" id="place-order-btn">Place order</button>
-    </form>
+  <dialog class="modal recipe-modal" id="recipe-dialog" aria-labelledby="recipe-title">
+    <button type="button" class="icon-btn icon-btn--outline modal__close" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div id="recipe-dialog-body"></div>
   </dialog>
 
-  <!-- Receipt dialog -->
-  <dialog class="modal" id="receipt-dialog" aria-labelledby="receipt-title">
-    <div id="receipt" class="receipt"></div>
-    <div class="receipt__actions">
-      <button type="button" class="btn btn--quiet" data-action="print">Print receipt</button>
-      <button type="button" class="btn btn--ink" data-close>Back to the shop</button>
+  <dialog class="modal modal--lg" id="checkout-dialog" aria-labelledby="checkout-title">
+    <button type="button" class="icon-btn modal__close" data-close aria-label="Close checkout"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <h2 id="checkout-title">Checkout</h2>
+    <div class="checkout" style="margin-top:var(--sp-6)">
+      <form id="checkout-form" novalidate style="display:grid;gap:var(--sp-6)">
+        <ol class="progress" aria-label="Checkout progress">
+          <li data-step-label="1" aria-current="step">Contact</li>
+          <li data-step-label="2">Delivery</li>
+          <li data-step-label="3">Review</li>
+        </ol>
+
+        <fieldset class="checkout__step" data-step="1" style="border:0;padding:0;margin:0">
+          <legend class="sr-only">Contact details</legend>
+          <h3>Contact</h3>
+          <div class="field-row field-row--2">
+            <div class="field"><label class="field__label" for="co-first">First name</label><div class="field__control"><input class="input" id="co-first" name="firstName" autocomplete="given-name" required aria-describedby="co-first-err"></div><p class="field__error" id="co-first-err">Enter your first name.</p></div>
+            <div class="field"><label class="field__label" for="co-last">Last name</label><div class="field__control"><input class="input" id="co-last" name="lastName" autocomplete="family-name" required aria-describedby="co-last-err"></div><p class="field__error" id="co-last-err">Enter your last name.</p></div>
+          </div>
+          <div class="field"><label class="field__label" for="co-email">Email</label><div class="field__control"><input class="input" id="co-email" name="email" type="email" autocomplete="email" required aria-describedby="co-email-help co-email-err"></div><p class="field__help" id="co-email-help">For your order confirmation.</p><p class="field__error" id="co-email-err">Enter a valid email address.</p></div>
+        </fieldset>
+
+        <fieldset class="checkout__step" data-step="2" hidden style="border:0;padding:0;margin:0">
+          <legend class="sr-only">Delivery address</legend>
+          <h3>Delivery</h3>
+          <div class="field"><label class="field__label" for="co-address">Street address</label><div class="field__control"><input class="input" id="co-address" name="address" autocomplete="street-address" required aria-describedby="co-address-err"></div><p class="field__error" id="co-address-err">Enter your street address.</p></div>
+          <div class="field-row field-row--3">
+            <div class="field"><label class="field__label" for="co-city">City</label><div class="field__control"><input class="input" id="co-city" name="city" autocomplete="address-level2" required aria-describedby="co-city-err"></div><p class="field__error" id="co-city-err">Enter your city.</p></div>
+            <div class="field"><label class="field__label" for="co-state">State</label><div class="field__control"><input class="input" id="co-state" name="state" autocomplete="address-level1" maxlength="2" pattern="[A-Za-z]{2}" required aria-describedby="co-state-err"></div><p class="field__error" id="co-state-err">2 letters, e.g. NY.</p></div>
+            <div class="field"><label class="field__label" for="co-zip">ZIP</label><div class="field__control"><input class="input" id="co-zip" name="zip" inputmode="numeric" maxlength="5" pattern="\d{5}" autocomplete="postal-code" required aria-describedby="co-zip-err"></div><p class="field__error" id="co-zip-err">5 digits.</p></div>
+          </div>
+          <p class="notice" id="co-delivery" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-truck"/></svg><span></span></p>
+        </fieldset>
+
+        <fieldset class="checkout__step" data-step="3" hidden style="border:0;padding:0;margin:0">
+          <legend class="sr-only">Review and place order</legend>
+          <h3>Review</h3>
+          <div class="review-block"><div><strong>Contact</strong><p id="rv-contact"></p></div><button type="button" class="link" data-goto-step="1">Edit</button></div>
+          <div class="review-block"><div><strong>Delivery</strong><p id="rv-delivery"></p></div><button type="button" class="link" data-goto-step="2">Edit</button></div>
+          <p class="notice"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span>Demo store: placing an order records it, but no payment is taken.</span></p>
+        </fieldset>
+
+        <p class="notice notice--error" id="checkout-error" role="alert" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span></span></p>
+
+        <div class="checkout__nav">
+          <button type="button" class="btn btn--ghost" id="co-back" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-back"/></svg>Back</button>
+          <button type="submit" class="btn btn--primary btn--lg" id="co-next">Continue to delivery</button>
+        </div>
+      </form>
+
+      <details class="order-summary" id="order-summary" open>
+        <summary><span>Order summary · <span id="os-total" class="num"></span></span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+        <div class="order-summary__body">
+          <ul class="mini-lines" id="os-lines"></ul>
+          <dl class="totals" id="os-totals"></dl>
+        </div>
+      </details>
     </div>
   </dialog>
 
-  <!-- Toast -->
+  <dialog class="modal" id="receipt-dialog" aria-labelledby="receipt-title">
+    <div class="receipt" id="receipt"></div>
+    <div class="receipt__actions" style="margin-top:var(--sp-6)">
+      <button type="button" class="btn btn--ghost" data-action="print">Print receipt</button>
+      <button type="button" class="btn btn--brand" data-close>Back to the shop</button>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/catalog.js"></script>

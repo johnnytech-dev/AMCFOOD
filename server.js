@@ -84,7 +84,6 @@ app.get('/api/products', (req, res) => {
   }
   if (sort === 'price-asc') list.sort((a, b) => a.pricePerPortion - b.pricePerPortion);
   else if (sort === 'price-desc') list.sort((a, b) => b.pricePerPortion - a.pricePerPortion);
-  else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
   res.json({ success: true, count: list.length, products: list });
 });
 

@@ -25,6 +25,27 @@
 - [x] Removed references to a competitor's brand (Sizzlefish) and its promo codes.
 - [x] Unit tests for pricing and delivery rules (`npm test`).
 
+## Done in v2.1 (UI/UX redesign, December 2026)
+
+- [x] Design tokens: fluid type scale, 4px spacing scale, colour roles, 3 radii, 3 shadows, one easing curve. Coral darkened to `#b8461f` so white button text passes 4.5:1.
+- [x] Honesty: removed invented star ratings, review counts and certification badges (MSC, RFM and the rest) from `catalog.js`. The three testimonials are clearly marked as samples. Popularity badges ("Best seller", "Top rated") replaced with descriptive ones.
+- [x] Header: rotating announcement bar with a pause button, sticky header that shrinks with blur, ZIP pill, full-screen mobile menu with focus trap.
+- [x] Shop: sticky filter bar, live product count, 1/2/3/4-column grid, "Add" turns into a quantity stepper, richer quick view with a nutrition table.
+- [x] Box builder: photo slots, live price, honest savings against à la carte (or a note when the $69.99 minimum applies), side summary on desktop and sticky bottom bar on mobile, disabled button explains why.
+- [x] Checkout: Contact → Delivery → Review steps with progress, inline field validation, ZIP-based arrival estimate, order summary (sticky on desktop, collapsible on mobile), loading spinner, confirmation with order number and printable receipt.
+- [x] New sections: comparison that stacks on mobile, curated boxes with "What's inside", cold-chain timeline, recipe pop-ups with ingredients and method, FAQ.
+- [x] SEO and polish: Open Graph and Twitter tags, Organization and Product JSON-LD, favicons, `robots.txt`, `sitemap.xml`, responsive images with width and height, scroll reveal (off with reduced motion).
+- [x] Lighthouse (local, median of 3): mobile 95 / 100 / 100 / 100, desktop 98 / 100 / 100 / 100 (performance / accessibility / best practices / SEO).
+
+## Needs the owner
+
+- [ ] Real customer reviews to replace the three samples in `public/index.html` (`#reviews`).
+- [ ] Confirm which certifications your suppliers actually hold, if any, before adding badges back.
+- [ ] Your own product photography (the Unsplash photos are stand-ins).
+- [ ] Confirm the product facts in `catalog.js`: origins, harvest methods, "frozen within X hours", nutrition values, and the "arrives frozen or replaced" promise.
+- [ ] Decide on the market: the site is set up for US dollars, US ZIP codes and US carriers.
+- [ ] Social media links for the footer, plus terms and privacy pages.
+
 ## Next
 
 - [ ] **Payments.** Checkout takes no payment. Integrate Stripe Checkout (create the session in `server.js` from `catalog.quote()`).
@@ -32,6 +53,5 @@
 - [ ] Real carrier transit times instead of the rough ZIP rule in `estimateDelivery`.
 - [ ] Subscription management (pause, skip, cancel) once payments exist.
 - [ ] Replace stock Unsplash photos with your own product photography.
-- [ ] Confirm the marketing claims are accurate and can be backed up (review counts, ratings, testimonials, certifications such as MSC).
 - [ ] Inventory / out-of-stock handling.
 - [ ] Simple admin page for orders (API already exists).
