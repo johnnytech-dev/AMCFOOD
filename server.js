@@ -136,7 +136,7 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
   const orderId = `AMC-${crypto.randomInt(100000, 1000000)}`;
   const record = {
     order_id: orderId,
-    status: 'received',
+    status: 'confirmed',
     carrier: est.carrier,
     estimated_arrival: est.date,
     customer_name: customer.name,

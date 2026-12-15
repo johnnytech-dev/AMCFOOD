@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS orders (
   id                BIGSERIAL PRIMARY KEY,
   order_id          TEXT NOT NULL UNIQUE,
   tracking_number   TEXT,
-  status            TEXT NOT NULL DEFAULT 'received',
+  status            TEXT NOT NULL DEFAULT 'confirmed',
   carrier           TEXT,
   estimated_arrival TEXT,
 
