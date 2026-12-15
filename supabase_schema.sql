@@ -1,86 +1,65 @@
 -- ============================================================
--- AMC FOODS — Supabase Database Schema
--- Run this in Supabase Dashboard → SQL Editor
--- (Idempotent: safe to run multiple times)
+-- AMC Foods — Supabase schema
+-- Run in Supabase Dashboard → SQL Editor. Safe to run more than once.
+--
+-- server.js talks to the database with the SERVICE ROLE key, which
+-- bypasses row level security. So RLS is on and the public (anon)
+-- role gets no policies at all: nobody can read customer data with
+-- the public anon key.
 -- ============================================================
 
--- ── ORDERS TABLE ─────────────────────────────────────────────
+-- ── Orders ───────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS orders (
   id                BIGSERIAL PRIMARY KEY,
   order_id          TEXT NOT NULL UNIQUE,
   tracking_number   TEXT,
-  status            TEXT DEFAULT 'confirmed',
+  status            TEXT NOT NULL DEFAULT 'received',
   carrier           TEXT,
   estimated_arrival TEXT,
 
-  -- Customer Info
   customer_name     TEXT,
   customer_email    TEXT,
   customer_address  TEXT,
   customer_zip      TEXT,
 
-  -- Order Details (stored as JSON)
+  -- Priced line items, as computed by the server
   items             JSONB NOT NULL DEFAULT '[]',
-  frequency         TEXT DEFAULT 'one-time',
+  frequency         TEXT,
+  promo_code        TEXT,
 
-  -- Financials
-  subtotal          NUMERIC(10, 2) DEFAULT 0,
-  shipping          NUMERIC(10, 2) DEFAULT 0,
-  discount          NUMERIC(10, 2) DEFAULT 0,
-  total             NUMERIC(10, 2) DEFAULT 0,
+  subtotal          NUMERIC(10, 2) NOT NULL DEFAULT 0,
+  shipping          NUMERIC(10, 2) NOT NULL DEFAULT 0,
+  discount          NUMERIC(10, 2) NOT NULL DEFAULT 0,
+  total             NUMERIC(10, 2) NOT NULL DEFAULT 0,
 
-  created_at        TIMESTAMPTZ DEFAULT NOW()
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Index for fast lookup by email and date
+-- Columns added after the first version of this schema
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS promo_code TEXT;
+
 CREATE INDEX IF NOT EXISTS idx_orders_email      ON orders (customer_email);
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at DESC);
 
--- ── SUBSCRIBERS TABLE ─────────────────────────────────────────
+-- ── Newsletter subscribers ───────────────────────────────────
 CREATE TABLE IF NOT EXISTS subscribers (
   id             BIGSERIAL PRIMARY KEY,
   email          TEXT NOT NULL UNIQUE,
-  promo_sent     BOOLEAN DEFAULT FALSE,
-  subscribed_at  TIMESTAMPTZ DEFAULT NOW()
+  promo_sent     BOOLEAN NOT NULL DEFAULT FALSE,
+  subscribed_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_subscribers_email ON subscribers (email);
-
--- ── ROW LEVEL SECURITY (RLS) ──────────────────────────────────
--- Enable RLS (best practice)
+-- ── Row level security ───────────────────────────────────────
 ALTER TABLE orders      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE subscribers ENABLE ROW LEVEL SECURITY;
 
--- 1. Allow anon (public API) to INSERT orders
-DROP POLICY IF EXISTS "Allow anon insert orders" ON orders;
-CREATE POLICY "Allow anon insert orders"
-  ON orders FOR INSERT
-  TO anon
-  WITH CHECK (true);
-
--- 2. Allow anon to INSERT subscribers
+-- Remove the old public policies. They let anyone holding the anon key
+-- insert fake orders and read or overwrite the subscriber list.
+DROP POLICY IF EXISTS "Allow anon insert orders"      ON orders;
 DROP POLICY IF EXISTS "Allow anon insert subscribers" ON subscribers;
-CREATE POLICY "Allow anon insert subscribers"
-  ON subscribers FOR INSERT
-  TO anon
-  WITH CHECK (true);
-
--- 3. Allow anon to UPDATE / upsert subscribers (for newsletter re-signups)
 DROP POLICY IF EXISTS "Allow anon upsert subscribers" ON subscribers;
-CREATE POLICY "Allow anon upsert subscribers"
-  ON subscribers FOR UPDATE
-  TO anon
-  USING (true)
-  WITH CHECK (true);
-
--- 4. Allow anon to SELECT subscribers (for upsert conflict check)
 DROP POLICY IF EXISTS "Allow anon select subscribers" ON subscribers;
-CREATE POLICY "Allow anon select subscribers"
-  ON subscribers FOR SELECT
-  TO anon
-  USING (true);
 
--- ── VERIFY TABLES EXIST ───────────────────────────────────────
--- Run these checks to verify everything works:
-SELECT * FROM orders LIMIT 5;
-SELECT * FROM subscribers LIMIT 5;
+-- Quick check:
+-- SELECT * FROM orders ORDER BY created_at DESC LIMIT 5;
+-- SELECT * FROM subscribers ORDER BY subscribed_at DESC LIMIT 5;

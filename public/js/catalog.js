@@ -1,0 +1,651 @@
+/**
+ * AMC FOODS — catalog data and pricing rules.
+ *
+ * Single source of truth, shared by the browser (window.AMC_CATALOG)
+ * and the Express server (require('./public/js/catalog.js')), so the
+ * server can re-price every order instead of trusting client totals.
+ */
+(function (root, factory) {
+  const catalog = factory();
+  if (typeof module === 'object' && module.exports) module.exports = catalog;
+  else root.AMC_CATALOG = catalog;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const img = (id, w = 800) =>
+    `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+
+  const CATEGORIES = [
+    { id: 'all', label: 'All seafood' },
+    { id: 'fish', label: 'Wild fish & fillets' },
+    { id: 'shellfish', label: 'Shellfish' },
+    { id: 'sashimi', label: 'Sashimi grade' },
+    { id: 'smoked', label: 'Smoked & ready to eat' }
+  ];
+
+  const products = [
+    {
+      id: 'prod-sockeye-salmon',
+      name: 'Wild Alaskan Sockeye Salmon',
+      category: 'fish',
+      tag: 'Wild-caught, Bristol Bay',
+      badge: 'Best seller',
+      rating: 4.9,
+      reviewsCount: 1420,
+      shortDescription: 'Ruby-red wild salmon with a rich, clean flavour and one of the highest natural omega-3 levels of any salmon.',
+      origin: 'Bristol Bay, Alaska',
+      harvestMethod: 'Drift-net harvested',
+      certifications: ['MSC certified', 'Wild-caught USA'],
+      flashFrozen: 'Frozen at sea within 3 hours at -40°F',
+      unit: 'fillets',
+      portionSize: '6 oz',
+      pricePerPortion: 7.49,
+      variants: [
+        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 32.99, compareAtPrice: 38.99 },
+        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 59.99, compareAtPrice: 69.99 },
+        { id: 'v3', packCount: 14, totalWeight: '5.25 lb', price: 99.99, compareAtPrice: 119.99 }
+      ],
+      preparationOptions: ['Skin-on portions', 'Skinless portions', 'Thick-cut steaks'],
+      nutrition: { calories: 220, protein: '34 g', omega3: 1450, fat: '8 g', sodium: '75 mg' },
+      cookingTips: 'Sear skin-side down for 4 minutes until crisp, flip and cook 2 more. Pull it at medium-rare.',
+      image: img('photo-1519708227418-c8fd9a32b7a2'),
+      boxBuilderEligible: true
+    },
+    {
+      id: 'prod-pacific-halibut',
+      name: 'Wild Pacific Halibut',
+      category: 'fish',
+      tag: 'Wild-caught, Gulf of Alaska',
+      badge: 'Chef favourite',
+      rating: 4.9,
+      reviewsCount: 890,
+      shortDescription: 'Sweet, mild white fish with large, tender flakes and a clean finish.',
+      origin: 'Gulf of Alaska',
+      harvestMethod: 'Hook & line',
+      certifications: ['MSC certified', 'Alaska RFM'],
+      flashFrozen: 'Frozen at sea within 4 hours',
+      unit: 'fillets',
+      portionSize: '6 oz',
+      pricePerPortion: 9.99,
+      variants: [
+        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 42.99, compareAtPrice: 49.99 },
+        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 79.99, compareAtPrice: 92.99 },
+        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 114.99, compareAtPrice: 134.99 }
+      ],
+      preparationOptions: ['Skinless centre-cut', 'Skin-on portions'],
+      nutrition: { calories: 190, protein: '36 g', omega3: 680, fat: '2.5 g', sodium: '95 mg' },
+      cookingTips: 'Pan-roast in foaming butter with smashed garlic, capers and lemon.',
+      image: img('photo-1633244092661-4519a1ffc67e'),
+      boxBuilderEligible: true
+    },
+    {
+      id: 'prod-sea-scallops',
+      name: 'Jumbo Dry-Pack Sea Scallops',
+      category: 'shellfish',
+      tag: '10–20 count, dry pack',
+      badge: 'Top rated',
+      rating: 5.0,
+      reviewsCount: 2150,
+      shortDescription: 'Chemical-free “dry” scallops with no added water, so they sear to a deep golden crust.',
+      origin: 'Georges Bank, Massachusetts',
+      harvestMethod: 'Rotational-area dredge',
+      certifications: ['No STPP, no added water'],
+      flashFrozen: 'Individually quick-frozen at -40°F',
+      unit: 'packs',
+      portionSize: '6 oz',
+      pricePerPortion: 8.75,
+      variants: [
+        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 36.99, compareAtPrice: 42.99 },
+        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 69.99, compareAtPrice: 79.99 },
+        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 99.99, compareAtPrice: 118.99 }
+      ],
+      preparationOptions: ['Dry pack, natural', 'Herb-garlic butter marinade'],
+      nutrition: { calories: 160, protein: '30 g', omega3: 420, fat: '1 g', sodium: '260 mg' },
+      cookingTips: 'Pat completely dry, then sear in a very hot cast-iron pan for 90 seconds a side.',
+      image: img('photo-1587041069967-46182efac1f9'),
+      boxBuilderEligible: true
+    },
+    {
+      id: 'prod-wild-gulf-shrimp',
+      name: 'Wild Gulf Pink Shrimp',
+      category: 'shellfish',
+      tag: '16/20 count, easy-peel',
+      badge: 'Customer favourite',
+      rating: 4.9,
+      reviewsCount: 1120,
+      shortDescription: 'Sweet, snappy wild shrimp from the Gulf. Never farmed, no preservatives.',
+      origin: 'Gulf of Mexico',
+      harvestMethod: 'Wild trawl',
+      certifications: ['Wild American Shrimp', 'No preservatives'],
+      flashFrozen: 'Frozen on board within 90 minutes',
+      unit: 'bags',
+      portionSize: '8 oz',
+      pricePerPortion: 6.99,
+      variants: [
+        { id: 'v1', packCount: 4, totalWeight: '2 lb', price: 29.99, compareAtPrice: 34.99 },
+        { id: 'v2', packCount: 8, totalWeight: '4 lb', price: 56.99, compareAtPrice: 66.99 },
+        { id: 'v3', packCount: 12, totalWeight: '6 lb', price: 79.99, compareAtPrice: 96.99 }
+      ],
+      preparationOptions: ['Easy-peel, tail-on', 'Peeled & deveined', 'Shell-on, whole'],
+      nutrition: { calories: 140, protein: '28 g', omega3: 320, fat: '1.5 g', sodium: '190 mg' },
+      cookingTips: 'Grill on skewers for 2 minutes a side, or sauté with garlic, chilli and olive oil.',
+      image: img('photo-1565680018434-b513d5e5fd47'),
+      boxBuilderEligible: true
+    },
+    {
+      id: 'prod-ahi-tuna',
+      name: 'Sashimi-Grade Yellowfin Tuna',
+      category: 'sashimi',
+      tag: 'Grade #1, sashimi',
+      badge: 'Poke ready',
+      rating: 5.0,
+      reviewsCount: 1640,
+      shortDescription: 'Deep-red tuna steaks with a firm texture. Sear them rare or cube them for poke.',
+      origin: 'Central Pacific',
+      harvestMethod: 'Handline & pole caught',
+      certifications: ['Dolphin safe', 'Sashimi grade #1'],
+      flashFrozen: 'Super-frozen at -76°F',
+      unit: 'steaks',
+      portionSize: '6 oz',
+      pricePerPortion: 8.49,
+      variants: [
+        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 35.99, compareAtPrice: 41.99 },
+        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 67.99, compareAtPrice: 78.99 },
+        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 96.99, compareAtPrice: 114.99 }
+      ],
+      preparationOptions: ['Thick-cut steaks', 'Poke cubes', 'Saku block'],
+      nutrition: { calories: 180, protein: '38 g', omega3: 890, fat: '1.2 g', sodium: '60 mg' },
+      cookingTips: 'Sear in smoking-hot sesame oil for 45–60 seconds a side. Keep the centre cool and red.',
+      image: img('photo-1501595091296-3aa970afb3ff'),
+      boxBuilderEligible: true
+    },
+    {
+      id: 'prod-chilean-seabass',
+      name: 'Patagonian Toothfish (Chilean Sea Bass)',
+      category: 'fish',
+      tag: 'Wild, sub-Antarctic',
+      badge: 'Luxury catch',
+      rating: 5.0,
+      reviewsCount: 780,
+      shortDescription: 'Snow-white fillets with a rich, buttery flake that stays moist even if you overcook it a little.',
+      origin: 'Heard Island, Southern Ocean',
+      harvestMethod: 'Demersal longline',
+      certifications: ['MSC certified'],
+      flashFrozen: 'Frozen within 2 hours at -45°F',
+      unit: 'fillets',
+      portionSize: '7 oz',
+      pricePerPortion: 14.99,
+      variants: [
+        { id: 'v1', packCount: 4, totalWeight: '1.75 lb', price: 64.99, compareAtPrice: 74.99 },
+        { id: 'v2', packCount: 8, totalWeight: '3.5 lb', price: 124.99, compareAtPrice: 145.99 },
+        { id: 'v3', packCount: 12, totalWeight: '5.25 lb', price: 179.99, compareAtPrice: 210.99 }
+      ],
+      preparationOptions: ['Skin-on centre cut', 'Skinless portions'],
+      nutrition: { calories: 280, protein: '32 g', omega3: 2100, fat: '16 g', sodium: '85 mg' },
+      cookingTips: 'Brush with white miso glaze and broil for 8 minutes until blistered.',
+      image: img('photo-1793195546031-acdb50f31457'),
+      boxBuilderEligible: true
+    },
+    {
+      id: 'prod-maine-lobster-tails',
+      name: 'Cold-Water Maine Lobster Tails',
+      category: 'shellfish',
+      tag: 'Wild, North Atlantic',
+      badge: 'Celebration pick',
+      rating: 5.0,
+      reviewsCount: 1890,
+      shortDescription: 'Sweet, firm tail meat from cold Atlantic water, trapped by Maine lobstermen.',
+      origin: 'Casco Bay, Maine',
+      harvestMethod: 'Trap & pot',
+      certifications: ['Gulf of Maine certified'],
+      flashFrozen: 'Frozen in a cryogenic nitrogen bath',
+      unit: 'tails',
+      portionSize: '5–6 oz tail',
+      pricePerPortion: 13.5,
+      variants: [
+        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 58.99, compareAtPrice: 68.99 },
+        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 112.99, compareAtPrice: 129.99 },
+        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 159.99, compareAtPrice: 189.99 }
+      ],
+      preparationOptions: ['Butterflied', 'Whole raw tail, shell-on'],
+      nutrition: { calories: 130, protein: '27 g', omega3: 210, fat: '1 g', sodium: '380 mg' },
+      cookingTips: 'Butterfly the shell, lift the meat on top, brush with garlic butter and broil for 7 minutes.',
+      image: img('photo-1775204109618-3fd68eb8f2a6'),
+      boxBuilderEligible: true
+    },
+    {
+      id: 'prod-king-crab-legs',
+      name: 'Red King Crab Legs',
+      category: 'shellfish',
+      tag: 'Bering Sea, 6/9 count',
+      badge: 'Pre-cooked',
+      rating: 5.0,
+      reviewsCount: 2340,
+      shortDescription: 'Giant legs packed with sweet king crab meat. Steamed at harvest, ready in minutes.',
+      origin: 'Bering Sea, Alaska',
+      harvestMethod: 'Pot harvested',
+      certifications: ['Alaskan red king crab', 'Alaska RFM'],
+      flashFrozen: 'Glazed and frozen at sea',
+      unit: 'lb',
+      portionSize: '1 lb legs & claws',
+      pricePerPortion: 24.99,
+      variants: [
+        { id: 'v1', packCount: 2, totalWeight: '2 lb', price: 99.99, compareAtPrice: 119.99 },
+        { id: 'v2', packCount: 4, totalWeight: '4 lb', price: 189.99, compareAtPrice: 229.99 },
+        { id: 'v3', packCount: 6, totalWeight: '6 lb', price: 274.99, compareAtPrice: 329.99 }
+      ],
+      preparationOptions: ['Score-cut legs & claws', 'Whole legs'],
+      nutrition: { calories: 130, protein: '26 g', omega3: 610, fat: '2 g', sodium: '910 mg' },
+      cookingTips: 'Steam over salted boiling water for 5 minutes. Serve with warm clarified butter.',
+      image: img('photo-1767252740441-44dfe6da44ec'),
+      boxBuilderEligible: false
+    },
+    {
+      id: 'prod-wild-cod',
+      name: 'Wild Alaskan Pacific Cod',
+      category: 'fish',
+      tag: 'Wild-caught, longline',
+      badge: 'Everyday value',
+      rating: 4.9,
+      reviewsCount: 940,
+      shortDescription: 'Firm, thick white flakes with a gentle taste. High protein, naturally lean.',
+      origin: 'Aleutian Islands, Alaska',
+      harvestMethod: 'Longline hook caught',
+      certifications: ['MSC certified', 'Alaska RFM'],
+      flashFrozen: 'Frozen on board within 3 hours',
+      unit: 'fillets',
+      portionSize: '6 oz',
+      pricePerPortion: 5.99,
+      variants: [
+        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 24.99, compareAtPrice: 29.99 },
+        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 47.99, compareAtPrice: 56.99 },
+        { id: 'v3', packCount: 14, totalWeight: '5.25 lb', price: 79.99, compareAtPrice: 94.99 }
+      ],
+      preparationOptions: ['Skinless portions', 'Skin-on portions'],
+      nutrition: { calories: 150, protein: '32 g', omega3: 290, fat: '1 g', sodium: '115 mg' },
+      cookingTips: 'Bake at 400°F under herbed breadcrumbs and butter for 12–14 minutes.',
+      image: img('photo-1792460238721-fc771a66c560'),
+      boxBuilderEligible: true
+    },
+    {
+      id: 'prod-wild-king-salmon',
+      name: 'Copper River King Salmon',
+      category: 'fish',
+      tag: 'Wild Chinook, Copper River',
+      badge: 'Limited season',
+      rating: 5.0,
+      reviewsCount: 830,
+      shortDescription: 'The richest wild salmon there is: dense marbling and a velvety texture.',
+      origin: 'Copper River, Alaska',
+      harvestMethod: 'Spring drift-net fishery',
+      certifications: ['Copper River Seal', 'Wild-caught USA'],
+      flashFrozen: 'Frozen within 2 hours of landing',
+      unit: 'fillets',
+      portionSize: '6 oz',
+      pricePerPortion: 15.99,
+      variants: [
+        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 69.99, compareAtPrice: 79.99 },
+        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 134.99, compareAtPrice: 159.99 },
+        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 194.99, compareAtPrice: 229.99 }
+      ],
+      preparationOptions: ['Skin-on portions', 'Skinless centre-cut'],
+      nutrition: { calories: 290, protein: '34 g', omega3: 2200, fat: '16 g', sodium: '70 mg' },
+      cookingTips: 'Grill gently on a soaked cedar plank and keep the centre medium-rare.',
+      image: img('photo-1499125562588-29fb8a56b5d5'),
+      boxBuilderEligible: true
+    },
+    {
+      id: 'prod-black-cod',
+      name: 'Wild Alaskan Black Cod (Sablefish)',
+      category: 'fish',
+      tag: 'Deep-water, wild',
+      badge: 'Chef secret',
+      rating: 5.0,
+      reviewsCount: 670,
+      shortDescription: 'Also called butterfish: silky, rich and brilliant with a miso marinade.',
+      origin: 'Gulf of Alaska',
+      harvestMethod: 'Deep-water longline',
+      certifications: ['MSC certified'],
+      flashFrozen: 'Frozen at sea at -40°F',
+      unit: 'fillets',
+      portionSize: '6 oz',
+      pricePerPortion: 11.25,
+      variants: [
+        { id: 'v1', packCount: 4, totalWeight: '1.5 lb', price: 49.99, compareAtPrice: 58.99 },
+        { id: 'v2', packCount: 8, totalWeight: '3 lb', price: 94.99, compareAtPrice: 112.99 },
+        { id: 'v3', packCount: 12, totalWeight: '4.5 lb', price: 139.99, compareAtPrice: 165.99 }
+      ],
+      preparationOptions: ['Skin-on portions', 'Skinless portions'],
+      nutrition: { calories: 250, protein: '29 g', omega3: 1800, fat: '15 g', sodium: '80 mg' },
+      cookingTips: 'Marinate in sake, mirin and white miso for 24–48 hours, then broil until blistered.',
+      image: img('photo-1644784643137-b9073dd262f6'),
+      boxBuilderEligible: true
+    },
+    {
+      id: 'prod-smoked-salmon',
+      name: 'Cold-Smoked Wild Sockeye',
+      category: 'smoked',
+      tag: 'Applewood smoked',
+      badge: 'Ready to eat',
+      rating: 4.9,
+      reviewsCount: 1250,
+      shortDescription: 'Sea-salt cured and cold-smoked over applewood, then sliced paper-thin.',
+      origin: 'Petersburg, Alaska',
+      harvestMethod: 'Wild Alaskan harvest',
+      certifications: ['No nitrates', 'Kosher'],
+      flashFrozen: 'Vacuum-sealed and chilled straight after smoking',
+      unit: 'packs',
+      portionSize: '4 oz pack',
+      pricePerPortion: 8.99,
+      variants: [
+        { id: 'v1', packCount: 3, totalWeight: '12 oz', price: 27.99, compareAtPrice: 32.99 },
+        { id: 'v2', packCount: 6, totalWeight: '24 oz', price: 52.99, compareAtPrice: 62.99 },
+        { id: 'v3', packCount: 10, totalWeight: '40 oz', price: 84.99, compareAtPrice: 99.99 }
+      ],
+      preparationOptions: ['Sliced', 'Whole cured side'],
+      nutrition: { calories: 160, protein: '26 g', omega3: 1200, fat: '5 g', sodium: '580 mg' },
+      cookingTips: 'Ready to eat. Serve with cream cheese, capers and dill on rye.',
+      image: img('photo-1763062550082-2c9f94096abb'),
+      boxBuilderEligible: true
+    }
+  ];
+
+  const curatedBoxes = [
+    {
+      id: 'box-wild-salmon',
+      name: 'Wild Salmon Showcase',
+      badge: 'Signature',
+      portions: 14,
+      price: 109.99,
+      compareAtPrice: 134.99,
+      subscribePrice: 98.99,
+      image: img('photo-1519708227418-c8fd9a32b7a2'),
+      items: ['6 × Sockeye salmon, 6 oz', '4 × Copper River king salmon, 6 oz', '4 × Smoked sockeye, 4 oz']
+    },
+    {
+      id: 'box-shellfish-feast',
+      name: 'Shellfish & Lobster Feast',
+      badge: 'Celebration',
+      portions: 12,
+      price: 139.99,
+      compareAtPrice: 169.99,
+      subscribePrice: 125.99,
+      image: img('photo-1615141982883-c7ad0e69fd62'),
+      items: ['4 × Maine lobster tails', '4 × Dry-pack sea scallops', '4 × Wild Gulf shrimp']
+    },
+    {
+      id: 'box-omega3',
+      name: 'Omega-3 Power Box',
+      badge: 'Heart healthy',
+      portions: 14,
+      price: 114.99,
+      compareAtPrice: 139.99,
+      subscribePrice: 103.49,
+      image: img('photo-1559058789-672da06263d8'),
+      items: ['6 × Sockeye salmon', '4 × Sablefish (black cod)', '4 × Yellowfin tuna steaks']
+    },
+    {
+      id: 'box-white-fish',
+      name: 'Pacific White Fish Medley',
+      badge: 'Lean protein',
+      portions: 14,
+      price: 99.99,
+      compareAtPrice: 119.99,
+      subscribePrice: 89.99,
+      image: img('photo-1633244092661-4519a1ffc67e'),
+      items: ['6 × Pacific halibut, 6 oz', '4 × Pacific cod, 6 oz', '4 × Chilean sea bass, 7 oz']
+    }
+  ];
+
+  const addons = [
+    { id: 'addon-herb-butter', name: 'Lemon herb finishing butter', size: '3.5 oz roll', price: 6.99, image: img('photo-1589985270826-4b7bb135bc9d', 200) },
+    { id: 'addon-cedar-planks', name: 'Cedar grilling planks', size: '2 × 12 in', price: 9.99, image: img('photo-1499125562588-29fb8a56b5d5', 200) },
+    { id: 'addon-citrus-rub', name: 'Citrus & dill seafood rub', size: '4 oz tin', price: 5.99, image: img('photo-1596040033229-a9821ebd058d', 200) },
+    { id: 'addon-cocktail-shrimp', name: 'Cooked cocktail shrimp', size: '8 oz, ~12 shrimp', price: 14.99, image: img('photo-1565680018434-b513d5e5fd47', 200) }
+  ];
+
+  const origins = [
+    {
+      id: 'bristol-bay',
+      name: 'Bristol Bay, Alaska',
+      species: 'Sockeye salmon',
+      harvestMethod: 'Drift net',
+      season: 'June – August',
+      badge: 'MSC certified',
+      description: 'Glacial rivers that feed the largest wild sockeye run in the world.',
+      image: img('photo-1519708227418-c8fd9a32b7a2', 600)
+    },
+    {
+      id: 'gulf-of-alaska',
+      name: 'Gulf of Alaska',
+      species: 'Halibut & black cod',
+      harvestMethod: 'Hook & line longline',
+      season: 'March – November',
+      badge: 'Alaska RFM certified',
+      description: 'Cold, deep water that produces firm, sweet white fish.',
+      image: img('photo-1633244092661-4519a1ffc67e', 600)
+    },
+    {
+      id: 'casco-bay',
+      name: 'Casco Bay, Maine',
+      species: 'Cold-water lobster',
+      harvestMethod: 'Low-impact traps',
+      season: 'Year round, peak in autumn',
+      badge: 'Sustainable fishery',
+      description: 'Rocky shoals and cold Atlantic tides make for tender, sweet tail meat.',
+      image: img('photo-1775204109618-3fd68eb8f2a6', 600)
+    },
+    {
+      id: 'georges-bank',
+      name: 'Georges Bank, Massachusetts',
+      species: 'Sea scallops',
+      harvestMethod: 'Rotational-area dredge',
+      season: 'May – October',
+      badge: 'Dry pack, no additives',
+      description: 'Rich tidal currents grow thick, sweet scallops. No added water or phosphates.',
+      image: img('photo-1587041069967-46182efac1f9', 600)
+    }
+  ];
+
+  const recipes = [
+    {
+      id: 'rec-halibut',
+      title: 'Pan-seared halibut with lemon-caper butter',
+      time: '18 min',
+      difficulty: 'Easy',
+      productId: 'prod-pacific-halibut',
+      image: img('photo-1793195546031-acdb50f31457', 600),
+      description: 'A golden crust, tender flakes, and a pan sauce of butter, capers and lemon.'
+    },
+    {
+      id: 'rec-cedar-salmon',
+      title: 'Cedar-plank sockeye with maple-Dijon glaze',
+      time: '25 min',
+      difficulty: 'Easy',
+      productId: 'prod-sockeye-salmon',
+      image: img('photo-1559058789-672da06263d8', 600),
+      description: 'A sweet, tangy glaze caramelised over gentle cedar smoke.'
+    },
+    {
+      id: 'rec-scallops',
+      title: 'Seared scallops in garlic ghee',
+      time: '12 min',
+      difficulty: 'Medium',
+      productId: 'prod-sea-scallops',
+      image: img('photo-1587041069967-46182efac1f9', 600),
+      description: 'Restaurant-style sear in a hot cast-iron pan. Sweet and tender inside.'
+    },
+    {
+      id: 'rec-poke',
+      title: 'Sesame-ginger ahi poke bowl',
+      time: '15 min',
+      difficulty: 'Easy',
+      productId: 'prod-ahi-tuna',
+      image: img('photo-1501595091296-3aa970afb3ff', 600),
+      description: 'Cubed tuna with sesame oil, tamari, sweet onion and avocado over warm rice.'
+    }
+  ];
+
+  // ── Pricing rules ──────────────────────────────────────────────────────────
+  const FREE_SHIPPING_THRESHOLD = 100;
+  const SHIPPING_FEE = 18.5;
+  const BOX_SIZES = [6, 12];
+  const BOX_MIN_PRICE = 69.99;
+  const BOX_BUNDLE_DISCOUNT = 0.05;
+  const SUBSCRIBE_DISCOUNT = 0.1;
+
+  const PROMOS = {
+    AMC10: { label: 'AMC10 · 10% off', percent: 10 },
+    AMC15: { label: 'AMC15 · 15% off', percent: 15 },
+    FREESHIP: { label: 'FREESHIP · free shipping', freeShipping: true }
+  };
+
+  const round2 = (n) => Math.round(n * 100) / 100;
+  const findProduct = (id) => products.find((p) => p.id === id) || null;
+
+  function customBoxPrice(portions, subscribe) {
+    let raw = 0;
+    for (const [id, qty] of Object.entries(portions || {})) {
+      const p = findProduct(id);
+      if (p && p.boxBuilderEligible && qty > 0) raw += p.pricePerPortion * qty;
+    }
+    let price = Math.max(raw * (1 - BOX_BUNDLE_DISCOUNT), BOX_MIN_PRICE);
+    if (subscribe) price *= 1 - SUBSCRIBE_DISCOUNT;
+    return round2(price);
+  }
+
+  /**
+   * Price one cart line from its description. Returns null when the line
+   * does not describe something we sell. Never trusts a client-sent price.
+   *   { type: 'product', id, variantId, prep, qty }
+   *   { type: 'box',     id, subscribe, qty }
+   *   { type: 'addon',   id, qty }
+   *   { type: 'custom',  size, subscribe, portions: { productId: count }, qty }
+   */
+  function priceLine(line) {
+    if (!line || typeof line !== 'object') return null;
+    const qty = Number.isInteger(line.qty) && line.qty > 0 && line.qty <= 50 ? line.qty : null;
+    if (!qty) return null;
+
+    if (line.type === 'product') {
+      const p = findProduct(line.id);
+      const v = p && p.variants.find((x) => x.id === line.variantId);
+      if (!v) return null;
+      const prep = p.preparationOptions.includes(line.prep) ? line.prep : p.preparationOptions[0];
+      return {
+        name: p.name,
+        detail: `${v.packCount} ${p.unit} · ${v.totalWeight} · ${prep}`,
+        image: p.image,
+        unitPrice: v.price,
+        qty
+      };
+    }
+    if (line.type === 'box') {
+      const b = curatedBoxes.find((x) => x.id === line.id);
+      if (!b) return null;
+      return {
+        name: b.name,
+        detail: `${b.portions} portions · ${line.subscribe ? 'Subscription, every 2 weeks' : 'One-time'}`,
+        image: b.image,
+        unitPrice: line.subscribe ? b.subscribePrice : b.price,
+        qty
+      };
+    }
+    if (line.type === 'addon') {
+      const a = addons.find((x) => x.id === line.id);
+      if (!a) return null;
+      return { name: a.name, detail: a.size, image: a.image, unitPrice: a.price, qty };
+    }
+    if (line.type === 'custom') {
+      if (!BOX_SIZES.includes(line.size) || !line.portions || typeof line.portions !== 'object') return null;
+      let count = 0;
+      const parts = [];
+      for (const [id, n] of Object.entries(line.portions)) {
+        const p = findProduct(id);
+        if (!p || !p.boxBuilderEligible || !Number.isInteger(n) || n < 0) return null;
+        if (n > 0) {
+          count += n;
+          parts.push(`${n} × ${p.name}`);
+        }
+      }
+      if (count !== line.size) return null;
+      return {
+        name: `Custom ${line.size}-portion box`,
+        detail: `${line.subscribe ? 'Subscription, every 2 weeks' : 'One-time'} · ${parts.join(', ')}`,
+        image: products[0].image,
+        unitPrice: customBoxPrice(line.portions, !!line.subscribe),
+        qty
+      };
+    }
+    return null;
+  }
+
+  /** Price a whole cart. Unknown lines are dropped and reported. */
+  function quote(lines, promoCode) {
+    const priced = [];
+    const rejected = [];
+    for (const line of Array.isArray(lines) ? lines : []) {
+      const p = priceLine(line);
+      if (p) priced.push({ ...p, lineTotal: round2(p.unitPrice * p.qty) });
+      else rejected.push(line);
+    }
+    const subtotal = round2(priced.reduce((s, l) => s + l.lineTotal, 0));
+    const code = typeof promoCode === 'string' ? promoCode.trim().toUpperCase() : '';
+    const promo = PROMOS[code] || null;
+    const discount = promo && promo.percent ? round2((subtotal * promo.percent) / 100) : 0;
+    const qualifiesFree = subtotal >= FREE_SHIPPING_THRESHOLD || (promo && promo.freeShipping);
+    const shipping = subtotal === 0 || qualifiesFree ? 0 : SHIPPING_FEE;
+    const total = round2(Math.max(0, subtotal - discount + shipping));
+    return {
+      lines: priced,
+      rejected,
+      promo: promo ? { code, ...promo } : null,
+      subtotal,
+      discount,
+      shipping,
+      total,
+      toFreeShipping: round2(Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal))
+    };
+  }
+
+  /** Delivery estimate for a 5-digit US ZIP. Ships Mon–Thu so boxes never sit over a weekend. */
+  function estimateDelivery(zip, now) {
+    const clean = String(zip || '').trim();
+    if (!/^\d{5}$/.test(clean)) return null;
+    const date = new Date(now || Date.now());
+    // Rough estimate: western ZIPs (8xxxx / 9xxxx) get two days in transit.
+    // Replace with real carrier transit times when shipping is integrated.
+    const transitDays = Number(clean[0]) >= 8 ? 2 : 1;
+    // Ship next business day Mon–Thu.
+    do {
+      date.setDate(date.getDate() + 1);
+    } while (![1, 2, 3, 4].includes(date.getDay()));
+    date.setDate(date.getDate() + transitDays);
+    return {
+      zip: clean,
+      transitDays,
+      carrier: transitDays === 1 ? 'UPS Next Day Air, chilled' : 'FedEx 2Day, chilled',
+      date: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`,
+      label: date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
+    };
+  }
+
+  return {
+    CATEGORIES,
+    products,
+    curatedBoxes,
+    addons,
+    origins,
+    recipes,
+    PROMOS,
+    FREE_SHIPPING_THRESHOLD,
+    SHIPPING_FEE,
+    BOX_SIZES,
+    SUBSCRIBE_DISCOUNT,
+    findProduct,
+    customBoxPrice,
+    priceLine,
+    quote,
+    estimateDelivery
+  };
+});

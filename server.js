@@ -1,266 +1,229 @@
+'use strict';
+
 const express = require('express');
-const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
+const catalog = require('./public/js/catalog.js');
 
-// Load environment variables from .env if present
-try {
-  const dotenvPath = path.join(__dirname, '.env');
-  if (fs.existsSync(dotenvPath)) {
-    const lines = fs.readFileSync(dotenvPath, 'utf8').split('\n');
-    lines.forEach(line => {
-      const trimmed = line.trim();
-      if (trimmed && !trimmed.startsWith('#')) {
-        const [key, ...rest] = trimmed.split('=');
-        if (key && rest.length > 0) {
-          process.env[key.trim()] = rest.join('=').trim();
-        }
-      }
-    });
+// ─── Environment (.env is optional) ──────────────────────────────────────────
+const envPath = path.join(__dirname, '.env');
+if (fs.existsSync(envPath)) {
+  for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (m && !line.trim().startsWith('#') && process.env[m[1]] === undefined) {
+      process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+    }
   }
-} catch (e) {
-  console.warn('Could not load .env file:', e.message);
 }
 
-const app = express();
-const PORT = process.env.PORT || 3000;
-
-// ─── Supabase Client ────────────────────────────────────────────────────────
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const PORT = Number(process.env.PORT) || 3000;
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || '';
+const SUPABASE_URL = process.env.SUPABASE_URL;
+// The server is trusted, so it uses the service-role key: the database then
+// needs no public insert/select policies at all (see supabase_schema.sql).
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 let supabase = null;
 if (SUPABASE_URL && SUPABASE_KEY) {
-  supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-  console.log('✅ Supabase connected:', SUPABASE_URL);
+  supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+  console.log('Supabase connected:', SUPABASE_URL);
 } else {
-  console.warn('⚠️  Supabase credentials not found — running without database persistence.');
+  console.warn('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set: orders and subscribers will not be stored.');
 }
 
-app.use(cors());
-app.use(express.json());
-app.use(express.static(path.join(__dirname)));
+const app = express();
+app.disable('x-powered-by');
+app.use(express.json({ limit: '50kb' }));
 
-// Load datasets safely
-const loadJson = (filename) => {
-  const filePath = path.join(__dirname, 'data', filename);
-  if (fs.existsSync(filePath)) {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  }
-  return {};
-};
+// Only the public/ folder is served. Never the project root (.env, server code).
+const PUBLIC_DIR = path.join(__dirname, 'public');
+app.use(express.static(PUBLIC_DIR, { extensions: ['html'], maxAge: '1h' }));
 
-const productsData = loadJson('products.json');
-const sourcingData = loadJson('sourcing.json');
-const recipesData  = loadJson('recipes.json');
+// ─── Small helpers ───────────────────────────────────────────────────────────
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const str = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-// ─── API: Get Products ───────────────────────────────────────────────────────
+/** Tiny in-memory rate limit: `max` requests per `windowMs` per IP and route. */
+function rateLimit(max, windowMs) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const key = `${req.ip}|${req.path}`;
+    const now = Date.now();
+    const entry = hits.get(key);
+    if (!entry || now - entry.start > windowMs) {
+      hits.set(key, { start: now, count: 1 });
+    } else if (++entry.count > max) {
+      return res.status(429).json({ success: false, message: 'Too many requests. Please wait a minute and try again.' });
+    }
+    if (hits.size > 10000) hits.clear();
+    next();
+  };
+}
+
+function requireAdmin(req, res, next) {
+  const header = req.get('authorization') || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const ok =
+    ADMIN_TOKEN &&
+    token.length === ADMIN_TOKEN.length &&
+    crypto.timingSafeEqual(Buffer.from(token), Buffer.from(ADMIN_TOKEN));
+  if (!ok) return res.status(401).json({ success: false, message: 'Unauthorized.' });
+  next();
+}
+
+// ─── Catalog API ─────────────────────────────────────────────────────────────
 app.get('/api/products', (req, res) => {
-  try {
-    let list = [...(productsData.products || [])];
-    const { category, search, tag, sort } = req.query;
-
-    if (category && category !== 'All') {
-      list = list.filter(p => p.category.toLowerCase() === category.toLowerCase());
-    }
-    if (tag) {
-      list = list.filter(p =>
-        p.tag.toLowerCase().includes(tag.toLowerCase()) ||
-        (p.badge && p.badge.toLowerCase().includes(tag.toLowerCase()))
-      );
-    }
-    if (search) {
-      const q = search.toLowerCase();
-      list = list.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        p.shortDescription.toLowerCase().includes(q) ||
-        p.origin.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q)
-      );
-    }
-    if (sort === 'price-low')  list.sort((a, b) => a.pricePerPortion - b.pricePerPortion);
-    else if (sort === 'price-high') list.sort((a, b) => b.pricePerPortion - a.pricePerPortion);
-    else if (sort === 'rating')     list.sort((a, b) => b.rating - a.rating);
-
-    res.json({ success: true, count: list.length, products: list });
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+  const { category, search, sort } = req.query;
+  let list = [...catalog.products];
+  if (category && category !== 'all') list = list.filter((p) => p.category === category);
+  if (search) {
+    const q = String(search).toLowerCase();
+    list = list.filter((p) => `${p.name} ${p.origin} ${p.shortDescription}`.toLowerCase().includes(q));
   }
+  if (sort === 'price-asc') list.sort((a, b) => a.pricePerPortion - b.pricePerPortion);
+  else if (sort === 'price-desc') list.sort((a, b) => b.pricePerPortion - a.pricePerPortion);
+  else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+  res.json({ success: true, count: list.length, products: list });
 });
 
 app.get('/api/products/:id', (req, res) => {
-  const product = (productsData.products || []).find(p => p.id === req.params.id || p.slug === req.params.id);
-  if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
+  const product = catalog.findProduct(req.params.id);
+  if (!product) return res.status(404).json({ success: false, message: 'Product not found.' });
   res.json({ success: true, product });
 });
 
-app.get('/api/boxes',   (req, res) => res.json({ success: true, boxes:   productsData.curatedBoxes || [] }));
-app.get('/api/addons',  (req, res) => res.json({ success: true, addons:  productsData.crossSells   || [] }));
-app.get('/api/sourcing',(req, res) => res.json({ success: true, coldChain: sourcingData.coldChainGuarantees || [], origins: sourcingData.sourcingOrigins || [] }));
-app.get('/api/recipes', (req, res) => res.json({ success: true, recipes: recipesData.recipes || [] }));
+app.get('/api/boxes', (req, res) => res.json({ success: true, boxes: catalog.curatedBoxes }));
+app.get('/api/addons', (req, res) => res.json({ success: true, addons: catalog.addons }));
+app.get('/api/sourcing', (req, res) => res.json({ success: true, origins: catalog.origins }));
+app.get('/api/recipes', (req, res) => res.json({ success: true, recipes: catalog.recipes }));
 
-// ─── API: Zip Code / Delivery Date ──────────────────────────────────────────
 app.post('/api/validate-zip', (req, res) => {
-  const { zipCode } = req.body;
-  if (!zipCode || zipCode.trim().length < 3) {
-    return res.status(400).json({ success: false, message: 'Please enter a valid zip code.' });
-  }
-  const cleanZip  = zipCode.trim();
-  const zipNum    = parseInt(cleanZip.replace(/\D/g, ''), 10) || 50000;
-  const deliveryDays = zipNum % 2 === 0 ? 1 : 2;
-  const now = new Date();
-  const target = new Date();
-  target.setDate(now.getDate() + deliveryDays);
-  if (target.getDay() === 0) target.setDate(target.getDate() + 1);
-
-  res.json({
-    success: true,
-    zipCode: cleanZip,
-    serviceable: true,
-    carrier: deliveryDays === 1 ? 'UPS Next-Day Chilled Express' : 'FedEx Priority Chilled Air',
-    estimatedDeliveryDate: target.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
-    transitTime: `${deliveryDays} Business Day${deliveryDays > 1 ? 's' : ''}`,
-    cutoffCountdown: `${Math.max(1, 24 - now.getHours())} hours remaining`,
-    packaging: '100% Recyclable Thermal Cooler with 5lbs Solid Dry Ice',
-    temperatureGuarantee: 'Guaranteed frozen upon arrival'
-  });
+  const est = catalog.estimateDelivery(req.body && req.body.zipCode);
+  if (!est) return res.status(400).json({ success: false, message: 'Please enter a 5-digit ZIP code.' });
+  res.json({ success: true, ...est });
 });
 
-// ─── API: Place Order → Saved to Supabase ───────────────────────────────────
-app.post('/api/orders', async (req, res) => {
-  const { items, customer, subtotal, shipping, discount, total, frequency } = req.body;
+app.post('/api/quote', (req, res) => {
+  const { items, promoCode } = req.body || {};
+  res.json({ success: true, quote: catalog.quote(items, promoCode) });
+});
 
-  if (!items || items.length === 0) {
-    return res.status(400).json({ success: false, message: 'Cart cannot be empty.' });
+// ─── Orders ──────────────────────────────────────────────────────────────────
+app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
+  const { items, promoCode, customer: c = {} } = req.body || {};
+
+  if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
+    return res.status(400).json({ success: false, message: 'Your cart is empty.' });
+  }
+  const quote = catalog.quote(items, promoCode);
+  if (quote.rejected.length) {
+    return res.status(400).json({ success: false, message: 'Some items in your cart are no longer available. Please refresh and try again.' });
   }
 
-  const orderId        = 'AMC-' + Math.floor(100000 + Math.random() * 900000);
-  const trackingNumber = '1Z9999999' + Math.floor(10000000 + Math.random() * 90000000);
-  const arrival        = new Date();
-  arrival.setDate(arrival.getDate() + 2);
-  if (arrival.getDay() === 0) arrival.setDate(arrival.getDate() + 1);
-  const arrivalFormatted = arrival.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const customer = {
+    name: str(c.name, 120),
+    email: str(c.email, 200).toLowerCase(),
+    address: str(c.address, 300),
+    zipCode: str(c.zipCode, 5)
+  };
+  if (!customer.name || !EMAIL_RE.test(customer.email) || !customer.address || !/^\d{5}$/.test(customer.zipCode)) {
+    return res.status(400).json({ success: false, message: 'Please check your name, email, address and ZIP code.' });
+  }
 
-  const orderRecord = {
-    order_id:         orderId,
-    tracking_number:  trackingNumber,
-    status:           'confirmed',
-    carrier:          'UPS Chilled Air Express',
-    estimated_arrival: arrivalFormatted,
-    customer_name:    customer?.name    || 'Valued Customer',
-    customer_email:   customer?.email   || null,
-    customer_address: customer?.address || null,
-    customer_zip:     customer?.zipCode || null,
-    items:            items,
-    frequency:        frequency || 'one-time',
-    subtotal:         subtotal  || 0,
-    shipping:         shipping  || 0,
-    discount:         discount  || 0,
-    total:            total     || 0,
-    created_at:       new Date().toISOString()
+  const est = catalog.estimateDelivery(customer.zipCode);
+  const orderId = `AMC-${crypto.randomInt(100000, 1000000)}`;
+  const record = {
+    order_id: orderId,
+    status: 'received',
+    carrier: est.carrier,
+    estimated_arrival: est.date,
+    customer_name: customer.name,
+    customer_email: customer.email,
+    customer_address: customer.address,
+    customer_zip: customer.zipCode,
+    items: quote.lines,
+    promo_code: quote.promo ? quote.promo.code : null,
+    subtotal: quote.subtotal,
+    shipping: quote.shipping,
+    discount: quote.discount,
+    total: quote.total
   };
 
-  // Save to Supabase if connected
   if (supabase) {
-    try {
-      const { error } = await supabase.from('orders').insert([orderRecord]);
-      if (error) {
-        console.error('Supabase order insert error:', error.message);
-      } else {
-        console.log(`✅ Order ${orderId} saved to Supabase`);
-      }
-    } catch (dbErr) {
-      console.error('Supabase DB error:', dbErr.message);
+    const { error } = await supabase.from('orders').insert([record]);
+    if (error) {
+      console.error('Order insert failed:', error.message);
+      return res.status(500).json({ success: false, message: 'We could not save your order. Please try again.' });
     }
   }
 
-  res.json({
+  res.status(201).json({
     success: true,
-    message: 'Order placed! Packed with dry ice and scheduled for chilled dispatch.',
     order: {
       orderId,
-      trackingNumber,
-      carrier:          orderRecord.carrier,
-      estimatedArrival: arrivalFormatted,
-      status:           'Confirmed & Being Packed with Dry Ice',
-      customer:         customer || { name: 'Valued Customer' },
-      items,
-      subtotal:  subtotal || 0,
-      shipping:  shipping || 0,
-      discount:  discount || 0,
-      total:     total    || 0,
-      frequency: frequency || 'one-time'
+      carrier: est.carrier,
+      estimatedArrival: est.label,
+      customer: { name: customer.name, email: customer.email },
+      lines: quote.lines,
+      promo: quote.promo,
+      subtotal: quote.subtotal,
+      discount: quote.discount,
+      shipping: quote.shipping,
+      total: quote.total,
+      stored: !!supabase
     }
   });
 });
 
-// ─── API: Newsletter Signup → Saved to Supabase ─────────────────────────────
-app.post('/api/newsletter', async (req, res) => {
-  const { email } = req.body;
-  if (!email || !email.includes('@')) {
-    return res.status(400).json({ success: false, message: 'Please provide a valid email address.' });
+// ─── Newsletter ──────────────────────────────────────────────────────────────
+app.post('/api/newsletter', rateLimit(5, 60_000), async (req, res) => {
+  const email = str(req.body && req.body.email, 200).toLowerCase();
+  if (!EMAIL_RE.test(email)) {
+    return res.status(400).json({ success: false, message: 'Please enter a valid email address.' });
   }
-
   if (supabase) {
-    try {
-      // Upsert to avoid duplicate email errors
-      const { error } = await supabase
-        .from('subscribers')
-        .upsert([{ email: email.toLowerCase().trim(), subscribed_at: new Date().toISOString() }], { onConflict: 'email' });
-      if (error) {
-        console.error('Supabase newsletter insert error:', error.message);
-      } else {
-        console.log(`✅ Subscriber ${email} saved to Supabase`);
-      }
-    } catch (dbErr) {
-      console.error('Supabase DB error:', dbErr.message);
+    const { error } = await supabase
+      .from('subscribers')
+      .upsert([{ email }], { onConflict: 'email', ignoreDuplicates: true });
+    if (error) {
+      console.error('Subscriber insert failed:', error.message);
+      return res.status(500).json({ success: false, message: 'Could not subscribe right now. Please try again.' });
     }
   }
-
-  res.json({
-    success: true,
-    promoCode: 'AMC10',
-    message: 'Welcome to the AMC FOODS family! Use code AMC10 at checkout for 10% off your first box.'
-  });
+  res.json({ success: true, message: "You're subscribed. Use code AMC10 for 10% off your first box." });
 });
 
-// ─── API: Get All Orders (admin) ─────────────────────────────────────────────
-app.get('/api/admin/orders', async (req, res) => {
+// ─── Admin (requires ADMIN_TOKEN) ────────────────────────────────────────────
+app.get('/api/admin/orders', requireAdmin, async (req, res) => {
   if (!supabase) return res.status(503).json({ success: false, message: 'Database not connected.' });
-  try {
-    const { data, error } = await supabase
-      .from('orders')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(100);
-    if (error) throw error;
-    res.json({ success: true, orders: data });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
-  }
+  const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100);
+  if (error) return res.status(500).json({ success: false, message: error.message });
+  res.json({ success: true, orders: data });
 });
 
-// ─── API: Get All Subscribers (admin) ───────────────────────────────────────
-app.get('/api/admin/subscribers', async (req, res) => {
+app.get('/api/admin/subscribers', requireAdmin, async (req, res) => {
   if (!supabase) return res.status(503).json({ success: false, message: 'Database not connected.' });
-  try {
-    const { data, error } = await supabase
-      .from('subscribers')
-      .select('*')
-      .order('subscribed_at', { ascending: false });
-    if (error) throw error;
-    res.json({ success: true, count: data.length, subscribers: data });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+  const { data, error } = await supabase.from('subscribers').select('*').order('subscribed_at', { ascending: false });
+  if (error) return res.status(500).json({ success: false, message: error.message });
+  res.json({ success: true, count: data.length, subscribers: data });
+});
+
+// ─── Fallbacks ───────────────────────────────────────────────────────────────
+app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'Not found.' }));
+app.get('*', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
+
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ success: false, message: 'Invalid JSON.' });
   }
+  console.error(err);
+  res.status(500).json({ success: false, message: 'Something went wrong.' });
 });
 
-// ─── Fallback to index.html ──────────────────────────────────────────────────
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`AMC Foods running at http://localhost:${PORT}`));
+}
 
-app.listen(PORT, () => {
-  console.log(`AMC FOODS Seafood Market server running at http://localhost:${PORT}`);
-});
+module.exports = app;

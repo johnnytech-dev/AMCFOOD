@@ -1,63 +1,76 @@
-# AMC FOODS 🐟🔥
-> **Pure Natural Seafood Delivered Directly to Your Door**  
-> High-converting, direct-to-consumer (D2C) e-commerce storefront with cold-chain assurance and custom seafood subscription boxes.
+# AMC Foods
 
----
+Online shop for wild, flash-frozen seafood shipped on dry ice: à la carte products, a build-your-own box (6 or 12 portions), curated subscription boxes, a ZIP delivery estimate, and checkout.
 
-## 🌟 Key Highlights & Features
+Live: https://amcfood.vercel.app
 
-### 1. Global Header & Announcement Bar
-- **Promotional Bar**: Fast Free Shipping on Orders $100+ • Call Us Mon-Fri, 7-4 ET at: (833) 603-0888.
-- **Interactive Zip Code Estimator**: Dynamic delivery date calculator based on customer's zip code, routing through FedEx / UPS Chilled Air with guaranteed frozen delivery with dry ice.
-- **AMC FOODS Brand Identity**: Modern typography with orange/coral flame fish emblem and "Pure Natural Seafood" tagline.
-- **Search & Cart Trigger**: Instant auto-filtering and slide-over cart with live quantity and subtotal counter.
+## Project layout
 
-### 2. High-Impact Hero & Trust Bar
-- **Headline**: *"Pure Natural Seafood Delivered to Your Door"*.
-- **Verified Reviews**: 4.8/5 stars based on 38,000+ verified seafood lovers.
-- **Dual CTAs**: "Shop Best Sellers" (Primary Coral) & "Build Your Own Box" (Secondary Ice Blue with Save 10% badge).
-- **Core Trust Indicators**: *30+ Years Experience*, *100% Sustainably Sourced*, *Zero Additives or Chemicals (No STPP)*, *Flash-Frozen at Sea (-40°F)*, *100% Satisfaction Guarantee*.
-
-### 3. AMC FOODS Prime / Custom Box Builder
-- **Box Sizes**: 12-Portion Box & 6-Portion Starter.
-- **Purchase Mode**: One-time purchase vs. **Subscribe & Save 10%** recurring deliveries.
-- **Visual Slot Tray**: Real-time slot filling animations as portions are selected.
-- **Portion Selection Grid**: Wild Sockeye Salmon, Pacific Halibut, Dry-Pack Sea Scallops, Gulf Pink Shrimp, Ahi Tuna, Chilean Sea Bass, Pacific Cod, and more.
-- **Capacity Lock**: Enforces exact portion quotas before adding to cart.
-
-### 4. Direct Market Product Catalog
-- **Category Tabs**: *All Catch*, *Wild Alaska Salmon & Fillets*, *Shellfish & Sea Scallops*, *Sashimi Grade Ahi Tuna*, *Smoked & Specialties*.
-- **Filter Tags**: *All*, *Wild-Caught*, *Omega-3 Rich*, *Top Rated*.
-- **Interactive Fillet Pack Variant Selector**: 4-Pack, 8-Pack, 14-Pack with active selection state and dynamic price/portion recalculations.
-- **Preparation Dropdown**: Portioned fillets (Skin-on), Skinless portions, Thick-cut steaks.
-- **Quick View Modal**: Deep dive into nutritional facts (calories, protein, omega-3s), certifications, interactive pack size switcher, and chef preparation techniques.
-
-### 5. 3-Step "How AMC FOODS Works" Section
-1. **You Choose Your Catch**: Pick individual portions or subscribe to curated boxes.
-2. **Flash-Frozen at Peak Freshness**: Cryogenically frozen within hours of harvest at -40°F to seal in ocean flavor.
-3. **Packed With Solid Dry Ice**: Shipped in recyclable insulated coolers, guaranteed rock-solid frozen at your doorstep.
-
-### 6. Why AMC FOODS Comparison
-- Direct side-by-side comparison between **AMC FOODS** and typical supermarket seafood display cases.
-
-### 7. Chef Recipes & Cooking Inspiration
-- Culinary guides for pan-seared halibut, cedar plank salmon, and seafood dishes with 1-click "Add Catch to Cart".
-
-### 8. Slide-Over Cart & Multi-Step Checkout
-- **$100 Free Shipping Progress Bar**: Live threshold calculator.
-- **Cross-Sell Add-ons**: Finishing butter, cedar planks, ocean seasoning rub, colossal shrimp.
-- **Promo Code Engine**: Test codes `AMC10` (10% off), `AMC15` (15% off), `FREESHIP`.
-- **Checkout Modal**: Shipping address, cold-chain delivery estimate, payment simulation, and printable order confirmation receipt.
-
----
-
-## 🚀 Running the Project
-
-### Option A: Express Server (Recommended)
-```bash
-npm start
-# Opens at http://localhost:3000
+```
+public/                 The storefront. This folder is all a static host needs.
+  index.html
+  css/styles.css
+  js/catalog.js         Products, boxes, add-ons, recipes and ALL pricing rules
+  js/app.js             Storefront behaviour (cart, box builder, checkout…)
+server.js               Optional Express server: serves public/ and adds the API
+supabase_schema.sql     Database tables for orders and newsletter subscribers
+test/                   Unit tests for pricing and delivery rules
 ```
 
-### Option B: Direct Browser
-Open `index.html` directly in any web browser. Built with resilient state allowing 100% offline functionality.
+`public/js/catalog.js` is shared by the browser and the server. The server re-prices every order from it, so a tampered cart can't change what the customer pays.
+
+## Running it
+
+**Static (no server).** Open `public/index.html` in a browser, or host the `public/` folder anywhere. Everything works; orders and newsletter sign-ups are confirmed on the page but not stored.
+
+**With the server** (Node 18+):
+
+```bash
+npm install
+cp .env.example .env    # then fill it in (optional)
+npm start               # http://localhost:3000
+npm test
+```
+
+With `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set, orders and subscribers are saved to Supabase. Run `supabase_schema.sql` in the Supabase SQL editor first.
+
+## API
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/products?category=&search=&sort=` | `category`: fish, shellfish, sashimi, smoked |
+| GET | `/api/products/:id` | |
+| GET | `/api/boxes`, `/api/addons`, `/api/sourcing`, `/api/recipes` | |
+| POST | `/api/validate-zip` | `{ "zipCode": "10001" }` |
+| POST | `/api/quote` | `{ "items": [...], "promoCode": "AMC10" }` |
+| POST | `/api/orders` | `{ "items": [...], "promoCode", "customer": { name, email, address, zipCode } }` |
+| POST | `/api/newsletter` | `{ "email": "…" }` |
+| GET | `/api/admin/orders`, `/api/admin/subscribers` | Needs `Authorization: Bearer $ADMIN_TOKEN` |
+
+Cart items look like this:
+
+```json
+{ "type": "product", "id": "prod-sockeye-salmon", "variantId": "v2", "prep": "Skin-on portions", "qty": 1 }
+{ "type": "box", "id": "box-omega3", "subscribe": true, "qty": 1 }
+{ "type": "addon", "id": "addon-cedar-planks", "qty": 2 }
+{ "type": "custom", "size": 6, "subscribe": true, "portions": { "prod-sockeye-salmon": 4, "prod-ahi-tuna": 2 }, "qty": 1 }
+```
+
+## Promo codes
+
+| Code | Effect |
+| --- | --- |
+| `AMC10` | 10% off |
+| `AMC15` | 15% off |
+| `FREESHIP` | Free shipping |
+
+Edit `PROMOS` in `public/js/catalog.js` to change them.
+
+## Deploying
+
+- **GitHub Pages:** `.github/workflows/deploy.yml` publishes `public/` on every push to `main`.
+- **Vercel:** set the output directory to `public`, or deploy `server.js` as a Node server if you want the API.
+
+## Not done yet
+
+See [TODO.md](TODO.md). Checkout is a demo: **no payment is taken**.

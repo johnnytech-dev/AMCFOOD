@@ -1,15 +1,19 @@
 {
   "name": "amc-foods",
-  "version": "1.0.0",
-  "description": "AMC FOODS - Pure Natural Seafood Delivered To Your Door. Direct-to-Consumer fresh & flash-frozen premium seafood e-commerce market.",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AMC Foods: direct-to-consumer storefront for wild, flash-frozen seafood.",
   "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test test/"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
-    "cors": "^2.8.5",
     "express": "^4.19.2"
   }
 }
