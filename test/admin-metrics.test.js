@@ -325,3 +325,22 @@ test('customers before the phone column: phone read from the address', () => {
   const { customers } = M.buildCustomers([order({ customer_address: 'Plot 4 · Tel +256770000001' })], [], NOW);
   assert.equal(customers[0].phone, '+256770000001');
 });
+
+test('stockShortfalls: sums packs across lines, ignores untracked stock', () => {
+  const { stockShortfalls } = require('../lib/store.js');
+  const lines = [
+    { type: 'product', id: 'p1', variantId: 'v1', name: 'Cod', qty: 2 },
+    { type: 'product', id: 'p1', variantId: 'v1', name: 'Cod', qty: 2 }, // same pack, other preparation
+    { type: 'product', id: 'p2', variantId: 'v1', name: 'Tuna', qty: 9 },
+    { type: 'product', id: 'p3', variantId: 'v2', name: 'Crab', qty: 1 },
+    { type: 'box', id: 'b1', qty: 3 }
+  ];
+  const rows = [
+    { product_id: 'p1', variant_id: 'v1', on_hand: 3 },
+    { product_id: 'p2', variant_id: 'v1', on_hand: null },
+    { product_id: 'p3', variant_id: 'v2', on_hand: 1 }
+  ];
+  assert.deepEqual(stockShortfalls(lines, rows).map((s) => [s.id, s.wanted, s.left]), [['p1', 4, 3]]);
+  assert.deepEqual(stockShortfalls(lines, []), []);
+  assert.deepEqual(stockShortfalls([], rows), []);
+});

@@ -62,7 +62,7 @@
 
 ## Needs the owner
 
-- [ ] **Run `supabase/migrations/20261216_admin_dashboards.sql` in the Supabase SQL Editor.** Until then the admin is read-only, stock is not tracked, and the phone number is saved with the address. It is safe to run twice.
+- [x] Ran `supabase/migrations/20261216_admin_dashboards.sql` (16 Dec 2026). Checked end to end against the live database: the SQL reports match the JavaScript ones, and status changes, tracking, notes, stock, promo codes, reviews and the activity log all save.
 - [ ] Check every UGX price, the delivery fees, the UGX 400,000 free-delivery threshold and the UGX 300,000 box minimum.
 
 - [ ] Real customer reviews to replace the three samples in `public/index.html` (`#reviews`).
@@ -79,7 +79,8 @@
 - [ ] Confirm delivery zones, fees and days in `DELIVERY_ZONES` (`catalog.js`) against what your riders and courier actually charge.
 - [ ] Subscription management (pause, skip, cancel) once payments exist.
 - [ ] Replace stock Unsplash photos with your own product photography.
-- [ ] Stock for box portions: curated and custom boxes don't take stock yet, and two orders at once can oversell the last pack.
+- [x] Checkout refuses an order for more packs than are left.
+- [ ] Stock for box portions: curated and custom boxes don't take stock yet. Two orders in the same instant can still both take the last pack (needs a locking SQL function).
 - [ ] One login per staff member instead of the shared `ADMIN_TOKEN`, so the activity log can say who made each change.
 - [ ] Rate limits are kept in memory, so on Vercel they apply per server instance.
 - [ ] A database trigger fills `order_items` from orders but misreads some lines; the admin reads the order's own items instead.

@@ -178,6 +178,18 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
   if (quote.rejected.length) {
     return res.status(400).json({ success: false, message: 'Some items in your cart are sold out or no longer available. Please refresh and try again.' });
   }
+  const short = await store.shortfalls(quote.lines);
+  if (short.length) {
+    const s = short[0];
+    const pack = String(s.detail || '').split(' · ').slice(0, 1).join('');
+    return res.status(400).json({
+      success: false,
+      message: s.left
+        ? `Only ${s.left} of ${s.name}${pack ? ` (${pack})` : ''} left. Please lower the quantity and try again.`
+        : `${s.name}${pack ? ` (${pack})` : ''} has just sold out. Please remove it and try again.`,
+      shortfalls: short.map(({ id, variantId, left }) => ({ id, variantId, left }))
+    });
+  }
   if (quote.promoError) {
     return res.status(400).json({ success: false, message: `The code ${quote.promoError.code} needs an order of at least UGX ${quote.promoError.minSubtotal.toLocaleString('en-US')}.` });
   }

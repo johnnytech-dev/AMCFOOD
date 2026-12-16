@@ -37,7 +37,8 @@ function describe(e) {
     case 'product.settings': return `On sale ${show(b.in_stock ?? true)} → ${show(a.in_stock)}, box builder ${show(b.box_builder_eligible ?? 'default')} → ${show(a.box_builder_eligible ?? 'default')}`;
     case 'promo.create': return `${a.discount_type === 'percent' ? `${a.discount_value}% off` : a.discount_type === 'fixed' ? `${money(a.discount_value)} off` : 'Free delivery'}`;
     default: {
-      const keys = Object.keys(a);
+      // Only what changed (the record id and unchanged fields are left out).
+      const keys = Object.keys(a).filter((k) => k !== 'id' && JSON.stringify(a[k] ?? null) !== JSON.stringify(b[k] ?? null));
       return keys.length ? keys.map((k) => `${k.replace(/_/g, ' ')}: ${show(b[k])} → ${show(a[k])}`).join(', ') : '';
     }
   }
