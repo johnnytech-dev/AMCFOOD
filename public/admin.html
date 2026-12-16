@@ -2,74 +2,138 @@
 <html lang="en-UG">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <title>Orders · AMC Foods admin</title>
+  <meta name="referrer" content="same-origin">
+  <title>Admin · AMC Foods</title>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
-  <style>
-    .admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-4); padding-block: var(--sp-6); border-bottom: 1px solid var(--c-border); }
-    .admin-main { padding-block: var(--sp-8) var(--sp-16); display: grid; gap: var(--sp-6); }
-    .login { max-width: 420px; margin: var(--sp-16) auto; padding: var(--sp-8); border: 1px solid var(--c-border); border-radius: var(--r-lg); background: var(--c-surface); display: grid; gap: var(--sp-4); }
-    .stats { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-    .stat { padding: var(--sp-4) var(--sp-6); border: 1px solid var(--c-border); border-radius: var(--r-md); background: var(--c-surface); }
-    .stat span { display: block; font-size: var(--fs-caption); color: var(--c-text-muted); }
-    .stat strong { font-family: var(--font-serif); font-size: 1.75rem; color: var(--c-brand); font-variant-numeric: tabular-nums; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; justify-content: space-between; }
-    .toolbar .input { max-width: 320px; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--r-md); background: var(--c-surface); }
-    table.data { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
-    table.data th, table.data td { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--c-border); text-align: left; vertical-align: top; }
-    table.data th { font-size: var(--fs-caption); letter-spacing: .08em; text-transform: uppercase; color: var(--c-text-muted); background: var(--c-surface-raised); position: sticky; top: 0; }
-    table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    table.data tr:last-child td { border-bottom: 0; }
-    .detail-row td { background: var(--c-bg); }
-    .detail-row ul { display: grid; gap: var(--sp-1); }
-    .status { display: inline-block; padding: 2px var(--sp-2); border-radius: var(--r-pill); background: var(--c-info-soft); color: var(--c-info); font-size: var(--fs-caption); font-weight: 700; }
-  </style>
+  <link rel="stylesheet" href="css/admin.css">
 </head>
-<body>
-  <header class="container admin-head">
-    <a href="./" class="logo" aria-label="AMC Foods storefront">
-      <svg viewBox="0 0 172 40" aria-hidden="true" style="height:32px;width:auto;color:var(--c-brand)"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M8 21c4-6.5 11-8.5 17.5-4.5L32 13v15l-6.5-3.5C19 28.5 12 27 8 21z" fill="#e7774f"/><circle cx="14" cy="19.5" r="1.4" fill="currentColor"/><text x="50" y="27" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="22" fill="currentColor">AMC Foods</text></svg>
-    </a>
-    <div style="display:flex;gap:var(--sp-2);align-items:center" id="session" hidden>
-      <div class="segmented" role="group" aria-label="View">
-        <button type="button" data-view="orders" aria-pressed="true">Orders</button>
-        <button type="button" data-view="subscribers" aria-pressed="false">Subscribers</button>
-      </div>
-      <button type="button" class="btn btn--ghost btn--sm" id="refresh">Refresh</button>
-      <button type="button" class="btn btn--ghost btn--sm" id="logout">Sign out</button>
-    </div>
-  </header>
+<body class="admin">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+      <symbol id="i-orders" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3 2.4 3.5 5.2"/></symbol>
+      <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.7-4.3L3 9M4 13a8 8 0 0 0 14.7 4.3L21 15"/><path d="M3 4v5h5M21 20v-5h-5"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6z"/></symbol>
+      <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-2"/><path d="M6 14h12v7H6z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4 6.5l16 11M20 6.5l-16 11"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2"/></symbol>
+    </defs>
+  </svg>
 
-  <main class="container" id="main">
+  <a class="skip-link" href="#page-title">Skip to content</a>
+  <div class="sr-only" id="live" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Sign in -->
+  <main id="login-view" class="login-wrap" hidden>
     <form class="login" id="login" novalidate>
-      <h1 style="font-size:var(--fs-h2)">Admin</h1>
-      <p class="muted small">Enter the <code>ADMIN_TOKEN</code> from your server's environment. It is kept only for this browser tab.</p>
+      <svg viewBox="0 0 172 40" aria-hidden="true" class="login__logo"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M8 21c4-6.5 11-8.5 17.5-4.5L32 13v15l-6.5-3.5C19 28.5 12 27 8 21z" fill="#e7774f"/><circle cx="14" cy="19.5" r="1.4" fill="currentColor"/><text x="50" y="27" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="22" fill="currentColor">AMC Foods</text></svg>
+      <h1 class="login__title">Back office</h1>
+      <p class="muted small">Sign in with the <code>ADMIN_TOKEN</code> from your server's environment. It is kept only for this browser tab.</p>
       <div class="field" id="token-field">
         <label class="field__label" for="token">Admin token</label>
         <div class="field__control"><input class="input" id="token" type="password" autocomplete="current-password" required aria-describedby="token-error"></div>
         <p class="field__error" id="token-error">That token was not accepted.</p>
       </div>
-      <button type="submit" class="btn btn--primary btn--block">Sign in</button>
+      <button type="submit" class="btn btn--brand btn--block" id="login-submit">Sign in</button>
     </form>
-
-    <div class="admin-main" id="dashboard" hidden>
-      <div class="stats" id="stats"></div>
-      <div class="toolbar">
-        <label class="sr-only" for="filter">Filter</label>
-        <input class="input" id="filter" type="search" placeholder="Filter by name, email, phone, order number">
-        <button type="button" class="btn btn--secondary btn--sm" id="export">Export CSV</button>
-      </div>
-      <p class="small muted" id="note" role="status"></p>
-      <div class="table-wrap"><table class="data" id="table"></table></div>
-    </div>
   </main>
 
-  <script src="js/admin.js"></script>
+  <!-- App -->
+  <div class="app" id="app" hidden>
+    <aside class="sidebar" aria-label="Admin">
+      <a class="sidebar__brand" href="./" aria-label="AMC Foods storefront (opens the shop)">
+        <svg viewBox="0 0 172 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M8 21c4-6.5 11-8.5 17.5-4.5L32 13v15l-6.5-3.5C19 28.5 12 27 8 21z" fill="#e7774f"/><circle cx="14" cy="19.5" r="1.4" fill="#0f2a3a"/><text x="50" y="27" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="22" fill="currentColor">AMC Foods</text></svg>
+      </a>
+      <nav aria-label="Dashboards"><ul class="a-nav" id="nav"></ul></nav>
+      <p class="sidebar__foot small">Times in Kampala (EAT)</p>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar__row">
+          <div class="topbar__title">
+            <h1 id="page-title" tabindex="-1">Overview</h1>
+            <p class="topbar__sub" id="page-sub"></p>
+          </div>
+          <div class="topbar__tools">
+            <form class="a-search" id="search" role="search">
+              <label class="sr-only" for="search-q">Search orders</label>
+              <svg class="icon icon--sm a-search__icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <input class="input input--sm" id="search-q" type="search" placeholder="Order, name, email, phone" autocomplete="off">
+            </form>
+            <button type="button" class="btn btn--ghost btn--sm btn--icon" id="refresh" aria-label="Refresh data"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-refresh"/></svg><span class="btn__text">Refresh</span></button>
+            <button type="button" class="btn btn--ghost btn--sm btn--icon" id="logout" aria-label="Sign out"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-logout"/></svg><span class="btn__text">Sign out</span></button>
+          </div>
+        </div>
+        <div class="topbar__row topbar__row--controls">
+          <div class="range" id="range">
+            <label class="range__label" for="range-preset"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-calendar"/></svg>Dates</label>
+            <select class="select select--sm" id="range-preset"></select>
+            <div class="range__custom" id="range-custom" hidden>
+              <label class="sr-only" for="range-from">From</label>
+              <input class="input input--sm" type="date" id="range-from">
+              <span aria-hidden="true">–</span>
+              <label class="sr-only" for="range-to">To</label>
+              <input class="input input--sm" type="date" id="range-to">
+              <button type="button" class="btn btn--secondary btn--sm" id="range-apply">Apply</button>
+            </div>
+          </div>
+          <div class="topbar__meta">
+            <p class="small muted" id="updated" aria-live="off"></p>
+            <div id="page-actions" class="page-actions"></div>
+          </div>
+        </div>
+      </header>
+
+      <div id="banner"></div>
+      <main class="content" id="content" aria-live="off"></main>
+    </div>
+
+    <nav class="tabbar" aria-label="Dashboards (short list)">
+      <ul id="tabbar"></ul>
+    </nav>
+  </div>
+
+  <dialog class="dialog sheet" id="more-dialog" aria-labelledby="more-title">
+    <div class="sheet__head">
+      <h2 id="more-title" class="dialog__title">All dashboards</h2>
+      <button type="button" class="btn btn--ghost btn--sm btn--icon" id="more-close" aria-label="Close"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <nav aria-label="All dashboards"><ul class="a-nav a-nav--sheet" id="more-nav"></ul></nav>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="print-root"></div>
+
+  <script type="module" src="js/admin/main.js"></script>
 </body>
 </html>
