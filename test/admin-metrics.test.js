@@ -344,3 +344,17 @@ test('stockShortfalls: sums packs across lines, ignores untracked stock', () => 
   assert.deepEqual(stockShortfalls(lines, []), []);
   assert.deepEqual(stockShortfalls([], rows), []);
 });
+
+test('stock reservation errors: parse, missing function, message', () => {
+  const S = require('../lib/store.js');
+  const err = { code: 'P0001', message: 'AMC_STOCK_SHORT', details: '[{"id":"p1","variantId":"v1","wanted":5,"left":2}]' };
+  const lines = [{ type: 'product', id: 'p1', variantId: 'v1', name: 'Cod', detail: '4 fillets · 700 g · Skinless', qty: 5 }];
+  const short = S.enrichShortfalls(S.parseStockShort(err), lines);
+  assert.deepEqual(short, [{ id: 'p1', variantId: 'v1', wanted: 5, left: 2, name: 'Cod', detail: '4 fillets · 700 g · Skinless' }]);
+  assert.equal(S.shortfallMessage(short), 'Only 2 of Cod (4 fillets) left. Please lower the quantity and try again.');
+  assert.equal(S.shortfallMessage([{ ...short[0], left: 0 }]), 'Cod (4 fillets) has just sold out. Please remove it and try again.');
+  assert.equal(S.parseStockShort({ message: 'other error' }), null);
+  assert.deepEqual(S.parseStockShort({ message: 'AMC_STOCK_SHORT', details: 'not json' }), []);
+  assert.ok(S.isMissingFunction({ code: 'PGRST202', message: 'Could not find the function public.amc_reserve_stock' }));
+  assert.ok(!S.isMissingFunction({ code: 'P0001', message: 'AMC_STOCK_SHORT' }));
+});

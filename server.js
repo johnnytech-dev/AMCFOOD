@@ -6,7 +6,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
 const catalog = require('./public/js/catalog.js');
-const { createStore } = require('./lib/store.js');
+const { createStore, shortfallMessage } = require('./lib/store.js');
 const { createAdminApi } = require('./lib/admin-api.js');
 
 // ─── Environment (.env is optional) ──────────────────────────────────────────
@@ -155,6 +155,14 @@ app.post('/api/promo', rateLimit(20, 60_000), async (req, res) => {
 });
 
 // ─── Orders ──────────────────────────────────────────────────────────────────
+function refuseShort(res, short) {
+  return res.status(400).json({
+    success: false,
+    message: shortfallMessage(short),
+    shortfalls: short.map(({ id, variantId, left }) => ({ id, variantId, left }))
+  });
+}
+
 app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
   const { items, promoCode, customer: c = {} } = req.body || {};
 
@@ -178,18 +186,9 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
   if (quote.rejected.length) {
     return res.status(400).json({ success: false, message: 'Some items in your cart are sold out or no longer available. Please refresh and try again.' });
   }
+  // Quick check first, so a short cart is refused before anything else.
   const short = await store.shortfalls(quote.lines);
-  if (short.length) {
-    const s = short[0];
-    const pack = String(s.detail || '').split(' · ').slice(0, 1).join('');
-    return res.status(400).json({
-      success: false,
-      message: s.left
-        ? `Only ${s.left} of ${s.name}${pack ? ` (${pack})` : ''} left. Please lower the quantity and try again.`
-        : `${s.name}${pack ? ` (${pack})` : ''} has just sold out. Please remove it and try again.`,
-      shortfalls: short.map(({ id, variantId, left }) => ({ id, variantId, left }))
-    });
-  }
+  if (short.length) return refuseShort(res, short);
   if (quote.promoError) {
     return res.status(400).json({ success: false, message: `The code ${quote.promoError.code} needs an order of at least UGX ${quote.promoError.minSubtotal.toLocaleString('en-US')}.` });
   }
@@ -222,6 +221,12 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
   };
 
   if (supabase) {
+    // Take the packs from stock in one locked step, so two orders can't both
+    // get the last one. Without the stock_reservation migration this does
+    // nothing and stock is taken after saving, as before.
+    const reservation = await store.reserve(quote.lines);
+    if (!reservation.ok) return refuseShort(res, reservation.short);
+
     let { error } = await supabase.from('orders').insert([record]);
     // Databases created before the customer_phone column: keep the phone in the address.
     if (error && /customer_phone/.test(error.message)) {
@@ -231,12 +236,17 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
     }
     if (error) {
       console.error('Order insert failed:', error.message);
+      if (reservation.reserved) await store.release(quote.lines);
+      store.invalidate();
       return res.status(500).json({ success: false, message: 'We could not save your order. Please try again.' });
     }
-    // Take the packs out of tracked stock. Best effort: the function exists once
-    // the admin migration has run. (Promo use is counted by a database trigger.)
-    const stockRes = await supabase.rpc('amc_decrement_stock', { p_items: quote.lines });
-    if (stockRes.error && !/amc_decrement_stock/.test(stockRes.error.message)) console.warn('Stock update failed:', stockRes.error.message);
+    if (!reservation.reserved) {
+      // Old path: take the packs out of tracked stock after saving. Best effort:
+      // the function exists once the admin migration has run.
+      const stockRes = await supabase.rpc('amc_decrement_stock', { p_items: quote.lines });
+      if (stockRes.error && !/amc_decrement_stock/.test(stockRes.error.message)) console.warn('Stock update failed:', stockRes.error.message);
+    }
+    // (Promo use is counted by a database trigger.)
     store.invalidate();
   }
 

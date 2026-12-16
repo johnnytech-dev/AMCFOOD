@@ -80,7 +80,8 @@
 - [ ] Subscription management (pause, skip, cancel) once payments exist.
 - [ ] Replace stock Unsplash photos with your own product photography.
 - [x] Checkout refuses an order for more packs than are left.
-- [ ] Stock for box portions: curated and custom boxes don't take stock yet. Two orders in the same instant can still both take the last pack (needs a locking SQL function).
+- [ ] **Run `supabase/migrations/20261216b_stock_reservation.sql` in the Supabase SQL Editor**, so two orders at the same moment can't both take the last pack.
+- [ ] Stock for box portions: curated and custom boxes don't take stock yet.
 - [ ] One login per staff member instead of the shared `ADMIN_TOKEN`, so the activity log can say who made each change.
 - [ ] Rate limits are kept in memory, so on Vercel they apply per server instance.
 - [ ] A database trigger fills `order_items` from orders but misreads some lines; the admin reads the order's own items instead.

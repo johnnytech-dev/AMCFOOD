@@ -48,6 +48,8 @@ Open **Supabase Dashboard → SQL Editor**, paste the whole of
 
 It adds the `customer_phone` column (until then the phone number is saved inside the address), the audit log, stock, order notes, and the SQL reporting functions. Before it has been run, the admin shows a notice, its reports are computed from the orders table instead, and every change (status, stock, promos, reviews) is refused, because each one must be written to the audit log.
 
+Then run `supabase/migrations/20261216b_stock_reservation.sql` the same way. It makes checkout check and take stock in one locked step, so two orders placed at the same moment can't both get the last pack. Until it has been run, checkout checks stock first and takes it after saving the order.
+
 ### Test data
 
 ```bash
