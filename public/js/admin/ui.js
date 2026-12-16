@@ -34,7 +34,7 @@ export function kpiCard({ label, kpi, format, upIsGood = true, spark, compare = 
       <p class="kpi__value num">${esc(kpi ? format(kpi.cur) : '—')}</p>
       <p class="kpi__change kpi__change--${cls}">${arrow}<span>${esc(text)}</span></p>
       ${hint ? `<p class="kpi__hint">${esc(hint)}</p>` : ''}
-      ${spark && spark.length > 1 ? `<div class="kpi__spark">${sparkline(spark)}</div>` : ''}
+      ${spark && spark.length > 1 && spark.some((v) => Number(v)) ? `<div class="kpi__spark">${sparkline(spark)}</div>` : ''}
     </article>`;
 }
 

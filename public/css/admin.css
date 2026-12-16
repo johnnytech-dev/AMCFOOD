@@ -364,3 +364,4 @@ textarea.input { min-height: 88px; padding-top: 8px; resize: vertical; }
   .print-doc .meta { display: flex; justify-content: space-between; gap: 12pt; }
   @page { margin: 14mm; }
 }
+.inline-icon { display: flex; align-items: center; gap: var(--sp-2); }

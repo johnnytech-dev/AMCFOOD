@@ -31,7 +31,7 @@ function alertsPanel(a, ctx) {
   }
   return `<section class="panel span-4" aria-labelledby="alerts-title">
       <div class="panel__head"><h2 class="panel__title" id="alerts-title">Needs attention</h2></div>
-      ${blocks.length ? `<div class="alert-list">${blocks.join('')}</div>` : `<p class="empty-inline">${icon('check', 'icon--sm')} Nothing needs attention right now.</p>`}
+      ${blocks.length ? `<div class="alert-list">${blocks.join('')}</div>` : `<p class="empty-inline inline-icon">${icon('check', 'icon--sm')} Nothing needs attention right now.</p>`}
       ${!ctx.migrated ? '<p class="small muted">Low-stock alerts start once the migration has been run and stock is entered.</p>' : ''}
     </section>`;
 }

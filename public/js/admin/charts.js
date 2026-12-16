@@ -35,6 +35,14 @@ export function niceTicks(max, { integer = false, steps = 4 } = {}) {
 }
 
 function figure(kind, spec) {
+  // Nothing to draw (no points, or every value 0): say so instead of a flat line.
+  if (!spec.points.some((p) => Number(p.value))) {
+    return `
+    <figure class="chart">
+      <div class="chart__head"><figcaption class="chart__title">${esc(spec.title)}</figcaption></div>
+      <p class="empty-inline">No data yet</p>
+    </figure>`;
+  }
   const id = `chart-${++seq}`;
   registry.set(id, { kind, ...spec });
   const rows = spec.points.map((p) => `<tr><th scope="row">${esc(p.label)}</th><td class="num">${esc(spec.format(p.value))}</td>${(p.extra || []).map((e) => `<td class="num">${esc(e.value)}</td>`).join('')}</tr>`).join('');
