@@ -18,6 +18,7 @@ server.js               Optional Express server: serves public/ and adds the API
 lib/admin-api.js        Admin API routes (/api/admin/*)
 lib/admin-metrics.js    Report calculations: KPIs, customers, delivery… (unit tested)
 lib/store.js            Live promo codes and stock for checkout
+lib/payments.js         Online payments with Flutterwave (unit tested)
 supabase_schema.sql     Database tables for orders and newsletter subscribers
 supabase/migrations/    Later database changes, run in order in the SQL Editor
 scripts/                Seed and clear marked TEST data
@@ -69,7 +70,11 @@ The clear script also removes the rows database triggers create for those orders
 | GET | `/api/delivery-zones` | Delivery areas, fees and transit days |
 | POST | `/api/delivery-estimate` | `{ "zone": "kampala" }` (`kampala`, `greater-kampala`, `upcountry`) |
 | POST | `/api/quote` | `{ "items": [...], "promoCode": "AMC10", "zone": "kampala" }` |
-| POST | `/api/orders` | `{ "items": [...], "promoCode", "customer": { name, email, phone, address, zone } }`. `phone` must be a Ugandan mobile number. |
+| POST | `/api/orders` | `{ "items": [...], "promoCode", "customer": { name, email, phone, address, zone }, "payment": "online" \| "delivery" }`. `phone` must be a Ugandan mobile number. With `"online"` the answer includes `payment.link` (Flutterwave). |
+| GET | `/api/checkout-options` | `{ onlinePayment }`: whether "Pay now" is offered |
+| POST | `/api/orders/:id/pay` | `{ "email" }` → a new payment link for an unpaid online order |
+| GET | `/api/payments/return` | Flutterwave sends the shopper here; checks the payment and redirects to `/?payment=…&order=…` |
+| POST | `/api/payments/webhook` | Flutterwave's webhook (`verif-hash` header must equal `FLW_SECRET_HASH`) |
 | POST | `/api/newsletter` | `{ "email": "…" }` |
 | GET | `/api/stock` | What is sold out: `{ productId: { inStock, boxEligible, soldOutVariants } }` |
 | POST | `/api/promo` | `{ "code": "AMC10" }` → the promo if it is active. Codes are checked one at a time, never listed. |
@@ -118,6 +123,17 @@ Cart items look like this:
 
 With the server and database, checkout uses the active codes in the `promo_codes` table, which you manage under **Promotions** in the admin (percent off, a fixed UGX amount off, or free delivery; minimum order, start and expiry dates, maximum uses, first order only). `PROMOS` in `public/js/catalog.js` is the fallback when there is no server or database, for example on GitHub Pages.
 
+## Payments (Flutterwave)
+
+Shoppers can pay online by card or MTN / Airtel Mobile Money in UGX, or choose to pay on delivery. Online payment is off until `FLW_SECRET_KEY` is set; until then checkout works as before and orders are recorded without payment.
+
+1. Create a Flutterwave business account and finish its verification. Use the **test** keys first.
+2. In Flutterwave: **Settings → API keys**: copy the secret key. **Settings → Webhooks**: set the URL to `https://<your site>/api/payments/webhook`, choose a secret hash (a long random string), and save.
+3. In **Account settings**, turn off "Enable dashboard payment options", so checkout offers exactly card and Uganda Mobile Money.
+4. Set `FLW_SECRET_KEY` and `FLW_SECRET_HASH` (and `SITE_URL`, e.g. `https://amcfood.vercel.app`) in Vercel → Settings → Environment Variables, then redeploy.
+
+How it works: an online order is saved as **pending / awaiting payment** and its stock is held. The shopper pays on Flutterwave's page. The order only becomes **paid / confirmed** after the server has looked the transaction up with Flutterwave and the status, currency (UGX), amount and order number all match, whether the shopper comes back or only the webhook arrives. A payment whose amount or currency doesn't match is not accepted and shows up in the admin's **Activity log** under "Payment needs checking". Unpaid orders show on the Overview as stuck in pending; cancel them in the admin and tick "Put the packs back in stock".
+
 ## Deploying
 
 - **GitHub Pages:** `.github/workflows/deploy.yml` publishes `public/` on every push to `main`.
@@ -125,4 +141,4 @@ With the server and database, checkout uses the active codes in the `promo_codes
 
 ## Not done yet
 
-See [TODO.md](TODO.md). Checkout is a demo: **no payment is taken**.
+See [TODO.md](TODO.md). Online payment needs your Flutterwave keys (above); without them **no payment is taken**.

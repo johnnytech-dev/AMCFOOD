@@ -3,7 +3,7 @@ import { esc, dateTime, ago, statusLabel, money } from '../format.js';
 import { pagination, emptyState } from '../ui.js';
 import { orderHref } from './common.js';
 
-const TYPES = [['', 'All changes'], ['order', 'Orders'], ['product', 'Products & stock'], ['promo', 'Promotions'], ['review', 'Reviews']];
+const TYPES = [['', 'All changes'], ['order', 'Orders'], ['product', 'Products & stock'], ['payment', 'Payments'], ['promo', 'Promotions'], ['review', 'Reviews']];
 
 const LABELS = {
   'order.status': 'Order status',
@@ -16,7 +16,9 @@ const LABELS = {
   'promo.deactivate': 'Promo code turned off',
   'review.approve': 'Review approved',
   'review.hide': 'Review hidden',
-  'review.restore': 'Review back in queue'
+  'review.restore': 'Review back in queue',
+  'payment.paid': 'Payment received',
+  'payment.mismatch': 'Payment needs checking'
 };
 
 const show = (v) => {
@@ -30,7 +32,9 @@ function describe(e) {
   const b = e.before || {};
   const a = e.after || {};
   switch (e.action) {
-    case 'order.status': return `${statusLabel(b.status)} → ${statusLabel(a.status)}${a.reason ? ` · “${a.reason}”` : ''}`;
+    case 'order.status': return `${statusLabel(b.status)} → ${statusLabel(a.status)}${a.reason ? ` · “${a.reason}”` : ''}${a.restocked ? ' · packs put back in stock' : ''}`;
+    case 'payment.paid': return `${money(a.amount)} via Flutterwave (transaction ${a.transaction_id})${a.status ? `, order ${statusLabel(b.status)} → ${statusLabel(a.status)}` : ''}`;
+    case 'payment.mismatch': return `Flutterwave reports ${a.currency || ''} ${a.amount} (transaction ${a.transaction_id}), which doesn't match the order (${a.reason}). Check it in the Flutterwave dashboard before sending.`;
     case 'order.tracking': return `Tracking ${show(a.tracking_number)}, carrier ${show(a.carrier)}`;
     case 'order.note': return `“${a.note || ''}”`;
     case 'product.stock': return `On hand ${show(b.on_hand)} → ${show(a.on_hand)}, low at ${show(b.low_threshold)} → ${show(a.low_threshold)}`;
@@ -46,7 +50,7 @@ function describe(e) {
 
 function targetLink(e) {
   if (!e.target) return '';
-  if (e.action.startsWith('order.')) return `<a href="${orderHref(e.target)}">${esc(e.target)}</a>`;
+  if (e.action.startsWith('order.') || e.action.startsWith('payment.')) return `<a href="${orderHref(e.target)}">${esc(e.target)}</a>`;
   if (e.action.startsWith('promo.')) return `<a href="#/promotions">${esc(e.target)}</a>`;
   if (e.action.startsWith('product.')) return `<a href="#/products">${esc(e.target)}</a>`;
   return esc(e.target);

@@ -552,7 +552,7 @@
       </div>
       <div class="footer__bottom">
         <p>© <span id="year">2026</span> AMC Foods</p>
-        <p>Prices in Ugandan shillings (UGX). Checkout is in demo mode: no payment is taken. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+        <p>Prices in Ugandan shillings (UGX). <span id="pay-footer">Checkout is in demo mode: no payment is taken.</span> <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
       </div>
     </div>
   </footer>
@@ -647,7 +647,12 @@
           <h3>Review</h3>
           <div class="review-block"><div><strong>Contact</strong><p id="rv-contact"></p></div><button type="button" class="link" data-goto-step="1">Edit</button></div>
           <div class="review-block"><div><strong>Delivery</strong><p id="rv-delivery"></p></div><button type="button" class="link" data-goto-step="2">Edit</button></div>
-          <p class="notice"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span>Demo store: placing an order records it, but no payment is taken.</span></p>
+          <fieldset class="pay-choice" id="pay-choice" hidden>
+            <legend class="field__label">Payment</legend>
+            <label class="pay-option"><input type="radio" name="payment" value="online" checked><span><strong>Pay now</strong><span class="caption muted">Card, MTN or Airtel Mobile Money, through Flutterwave</span></span></label>
+            <label class="pay-option"><input type="radio" name="payment" value="delivery"><span><strong>Pay on delivery</strong><span class="caption muted">Cash or Mobile Money when your order arrives</span></span></label>
+          </fieldset>
+          <p class="notice" id="pay-notice"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span>Demo store: placing an order records it, but no payment is taken.</span></p>
         </fieldset>
 
         <p class="notice notice--error" id="checkout-error" role="alert" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg><span></span></p>

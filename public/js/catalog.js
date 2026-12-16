@@ -756,6 +756,12 @@
     return m ? `+256${m[1]}` : null;
   }
 
+  /** For display: +256 7XX XXX XXX (anything else is returned as it was). */
+  function formatPhone(input) {
+    const n = normalizePhone(input);
+    return n ? `+256 ${n.slice(4, 7)} ${n.slice(7, 10)} ${n.slice(10)}` : String(input || '');
+  }
+
   return {
     CATEGORIES,
     products,
@@ -772,6 +778,7 @@
     DISPATCH_DAYS,
     findZone,
     normalizePhone,
+    formatPhone,
     BOX_SIZES,
     BOX_MIN_PRICE,
     BOX_BUNDLE_DISCOUNT,

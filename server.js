@@ -8,6 +8,7 @@ const { createClient } = require('@supabase/supabase-js');
 const catalog = require('./public/js/catalog.js');
 const { createStore, shortfallMessage } = require('./lib/store.js');
 const { createAdminApi } = require('./lib/admin-api.js');
+const { createPayments, orderIdFromTxRef, checkPayment } = require('./lib/payments.js');
 
 // ─── Environment (.env is optional) ──────────────────────────────────────────
 const envPath = path.join(__dirname, '.env');
@@ -36,6 +37,13 @@ if (SUPABASE_URL && SUPABASE_KEY) {
 }
 
 const getSupabase = () => supabase;
+// Online payments (Flutterwave). Off unless FLW_SECRET_KEY is set.
+// FLW_API_URL is only for local testing against a stand-in API.
+const payments = createPayments({ secretKey: process.env.FLW_SECRET_KEY, secretHash: process.env.FLW_SECRET_HASH, apiBase: process.env.FLW_API_URL });
+if (payments.enabled) console.log(`Online payments on (Flutterwave)${payments.webhookEnabled ? '' : '; set FLW_SECRET_HASH to receive webhooks'}.`);
+const payOnlineAvailable = () => payments.enabled && !!supabase;
+/** Public address of the site, for Flutterwave's redirect. */
+const siteUrl = (req) => (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
 // Promo codes and stock set in the admin, cached for 30 seconds.
 const store = createStore({ getSupabase });
 
@@ -202,9 +210,12 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
 
   const est = catalog.estimateDelivery(zone.id);
   const orderId = `AMC-${crypto.randomInt(100000, 1000000)}`;
+  // Online payment: the order waits as pending until Flutterwave confirms it.
+  const payOnline = req.body.payment === 'online' && payOnlineAvailable();
   const record = {
     order_id: orderId,
-    status: 'confirmed',
+    status: payOnline ? 'pending' : 'confirmed',
+    ...(payments.enabled ? { payment_status: payOnline ? 'pending' : 'cash_on_delivery' } : {}),
     carrier: est.carrier,
     estimated_arrival: est.date,
     customer_name: customer.name,
@@ -250,6 +261,16 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
     store.invalidate();
   }
 
+  let payment = null;
+  if (payOnline) {
+    try {
+      payment = { link: (await payments.createLink({ order: record, redirectUrl: `${siteUrl(req)}/api/payments/return` })).link };
+    } catch (err) {
+      console.error(`Payment link for ${orderId} failed:`, err.message);
+      payment = { error: 'We saved your order but could not open the payment page. Try again from your receipt, or pay on delivery.' };
+    }
+  }
+
   res.status(201).json({
     success: true,
     order: {
@@ -264,9 +285,119 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
       discount: quote.discount,
       shipping: quote.shipping,
       total: quote.total,
-      stored: !!supabase
-    }
+      stored: !!supabase,
+      paymentStatus: record.payment_status || null
+    },
+    payment
   });
+});
+
+// ─── Payments (Flutterwave) ──────────────────────────────────────────────────
+app.get('/api/checkout-options', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ success: true, onlinePayment: payOnlineAvailable() });
+});
+
+/**
+ * Apply a transaction that Flutterwave has just confirmed to us (never one
+ * the browser describes). Safe to run twice for the same payment.
+ * Returns 'paid', 'failed', 'pending' or 'unknown'.
+ */
+async function applyTransaction(tx, source) {
+  const orderId = orderIdFromTxRef(tx && tx.tx_ref);
+  if (!orderId || !supabase) return 'unknown';
+  const { data: order } = await supabase.from('orders').select('*').eq('order_id', orderId).maybeSingle();
+  if (!order) return 'unknown';
+  if (order.payment_status === 'paid') return 'paid';
+  const check = checkPayment(tx, order);
+  const log = (action, after) => supabase.from('admin_audit_log').insert([{
+    action, target: orderId, before: { payment_status: order.payment_status, status: order.status }, after, ip: source
+  }]).then(({ error }) => error && console.warn('Audit log:', error.message));
+
+  if (check.paid) {
+    const patch = { payment_status: 'paid', updated_at: new Date().toISOString() };
+    if (order.status === 'pending') patch.status = 'confirmed';
+    const { data: updated, error } = await supabase.from('orders').update(patch)
+      .eq('order_id', orderId).neq('payment_status', 'paid').select('order_id');
+    if (error) throw new Error(error.message);
+    if (updated.length) await log('payment.paid', { ...patch, transaction_id: tx.id, amount: Number(tx.amount), currency: tx.currency, via: source });
+    return 'paid';
+  }
+  if (tx.status === 'successful') {
+    // Money arrived but doesn't match the order (amount, currency or reference): staff must check.
+    console.warn(`Payment for ${orderId} does not match the order: ${check.reason}`);
+    await log('payment.mismatch', { reason: check.reason, transaction_id: tx.id, amount: Number(tx.amount), currency: tx.currency, via: source });
+    return 'pending';
+  }
+  if (tx.status === 'failed' && order.payment_status !== 'failed') {
+    await supabase.from('orders').update({ payment_status: 'failed', updated_at: new Date().toISOString() })
+      .eq('order_id', orderId).neq('payment_status', 'paid');
+    return 'failed';
+  }
+  return tx.status === 'failed' ? 'failed' : 'pending';
+}
+
+// Flutterwave sends the shopper back here: ?status=&tx_ref=&transaction_id=
+app.get('/api/payments/return', async (req, res) => {
+  const orderId = orderIdFromTxRef(req.query.tx_ref);
+  let result = 'unknown';
+  if (orderId && payments.enabled) {
+    const id = String(req.query.transaction_id || '');
+    if (/^\d{1,20}$/.test(id)) {
+      try {
+        result = await applyTransaction(await payments.verify(id), 'return');
+      } catch (err) {
+        console.error('Payment check on return failed:', err.message);
+        result = 'pending'; // the webhook will settle it
+      }
+    } else {
+      result = req.query.status === 'cancelled' ? 'cancelled' : 'failed';
+    }
+  }
+  const q = new URLSearchParams({ payment: result, ...(orderId ? { order: orderId } : {}) });
+  res.redirect(303, `/?${q}`);
+});
+
+// Flutterwave calls this after each charge. Set the same secret hash in its
+// dashboard (Settings > Webhooks) and in FLW_SECRET_HASH.
+app.post('/api/payments/webhook', async (req, res) => {
+  if (!payments.webhookEnabled) return res.status(404).json({ success: false });
+  if (!payments.validWebhook(req.get('verif-hash'))) return res.status(401).json({ success: false });
+  const body = req.body || {};
+  const id = body.data && body.data.id;
+  if (body.event !== 'charge.completed' || !id) return res.json({ success: true, ignored: true });
+  try {
+    const result = await applyTransaction(await payments.verify(id), 'webhook');
+    res.json({ success: true, result });
+  } catch (err) {
+    console.error('Webhook payment check failed:', err.message);
+    res.status(500).json({ success: false }); // Flutterwave retries later
+  }
+});
+
+// Try paying again for an unpaid online order (from the receipt).
+app.post('/api/orders/:orderId/pay', rateLimit(10, 60_000), async (req, res) => {
+  const orderId = String(req.params.orderId).toUpperCase();
+  const email = str(req.body && req.body.email, 200).toLowerCase();
+  if (!payOnlineAvailable() || !/^AMC-[A-Z0-9-]{1,24}$/.test(orderId) || !email) {
+    return res.status(400).json({ success: false, message: 'Online payment is not available for this order.' });
+  }
+  const { data: order } = await supabase.from('orders').select('*').eq('order_id', orderId).maybeSingle();
+  // Same answer for "no such order" and "wrong email", so order numbers can't be probed.
+  if (!order || String(order.customer_email).toLowerCase() !== email) {
+    return res.status(404).json({ success: false, message: 'Order not found.' });
+  }
+  if (order.payment_status === 'paid') return res.json({ success: true, paid: true });
+  if (order.status !== 'pending') {
+    return res.status(409).json({ success: false, message: 'This order can no longer be paid online. Please call us.' });
+  }
+  try {
+    const { link } = await payments.createLink({ order, redirectUrl: `${siteUrl(req)}/api/payments/return` });
+    res.json({ success: true, link });
+  } catch (err) {
+    console.error(`Payment link for ${orderId} failed:`, err.message);
+    res.status(502).json({ success: false, message: 'The payment page could not be opened. Please try again in a minute.' });
+  }
 });
 
 // ─── Newsletter ──────────────────────────────────────────────────────────────

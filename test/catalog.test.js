@@ -89,3 +89,11 @@ test('catalog data is consistent', () => {
   const prices = [...C.products.flatMap((p) => [p.pricePerPortion, ...p.variants.map((v) => v.price)]), ...C.curatedBoxes.map((b) => b.price), ...C.addons.map((a) => a.price)];
   for (const n of prices) assert.ok(Number.isInteger(n) && n >= 1000, `price ${n}`);
 });
+
+test('formatPhone shows Ugandan mobiles as +256 7XX XXX XXX', () => {
+  const C = require('../public/js/catalog.js');
+  assert.equal(C.formatPhone('+256770000111'), '+256 770 000 111');
+  assert.equal(C.formatPhone('0770 000 111'), '+256 770 000 111');
+  assert.equal(C.formatPhone('12345'), '12345');
+  assert.equal(C.formatPhone(null), '');
+});

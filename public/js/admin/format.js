@@ -175,6 +175,18 @@ export const STATUS_LABELS = {
 };
 export const statusLabel = (s) => STATUS_LABELS[s] || String(s || 'Unknown');
 
+/** orders.payment_status in words. "simulated" is the database default from before payments. */
+export const PAYMENT_LABELS = {
+  paid: 'Paid online',
+  pending: 'Awaiting payment',
+  failed: 'Payment failed',
+  cash_on_delivery: 'Pay on delivery',
+  unpaid: 'Unpaid',
+  refunded: 'Refunded',
+  simulated: 'No payment taken'
+};
+export const paymentLabel = (s) => (s ? PAYMENT_LABELS[s] || String(s) : 'No payment taken');
+
 /** Verb for the button that moves an order to a status. */
 export const STATUS_ACTIONS = {
   confirmed: 'Confirm order',

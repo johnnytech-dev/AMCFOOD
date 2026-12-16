@@ -199,6 +199,9 @@ tbody.group > tr:first-child > * { border-top: 2px solid var(--c-border); }
 .badge--shipped   { background: #dbe8f6; color: #1c4b7a; }
 .badge--delivered { background: #dff0e4; color: #1d5634; }
 .badge--cancelled { background: #ebe8e3; color: #4a4f52; }
+.badge--pay-paid { background: #dff0e4; color: #1d5634; }
+.badge--pay-failed { background: #fbe3dc; color: #8a2f12; }
+.badge--pay-other { background: #eef1f2; color: #3d4a50; }
 .badge--refunded  { background: #fbe2df; color: #8c1d13; }
 .badge--seg-vip    { background: #fbe5da; color: #8a3311; }
 .badge--seg-repeat { background: #dcefee; color: #1d5459; }

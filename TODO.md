@@ -62,6 +62,9 @@
 
 ## Needs the owner
 
+- [ ] **Flutterwave:** open a business account, then set `FLW_SECRET_KEY`, `FLW_SECRET_HASH` and `SITE_URL` in Vercel (see README → Payments). Start with the test keys and place one order with Flutterwave's test card, then one with your own phone on the live keys.
+- [ ] Update the Terms page once online payment is on: it still says you will contact customers about payment before shipping.
+
 - [x] Ran `supabase/migrations/20261216_admin_dashboards.sql` (16 Dec 2026). Checked end to end against the live database: the SQL reports match the JavaScript ones, and status changes, tracking, notes, stock, promo codes, reviews and the activity log all save.
 - [ ] Check every UGX price, the delivery fees, the UGX 400,000 free-delivery threshold and the UGX 300,000 box minimum.
 
@@ -74,7 +77,8 @@
 
 ## Next
 
-- [ ] **Payments.** Checkout takes no payment. For Uganda, use Flutterwave (cards plus MTN and Airtel Mobile Money in UGX): create the payment in `server.js` from `catalog.quote()` and confirm it with a webhook. Keys go in `.env` only.
+- [x] Online payments with Flutterwave (card, MTN and Airtel Mobile Money in UGX) or pay on delivery. Tested end to end against a stand-in Flutterwave API and the live database; **not yet tested against Flutterwave itself** (needs your keys).
+- [ ] Auto-cancel online orders left unpaid for a day, to free their stock. For now, cancel them in the admin with "Put the packs back in stock".
 - [ ] Order confirmation emails.
 - [ ] Confirm delivery zones, fees and days in `DELIVERY_ZONES` (`catalog.js`) against what your riders and courier actually charge.
 - [ ] Subscription management (pause, skip, cancel) once payments exist.

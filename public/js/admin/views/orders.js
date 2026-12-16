@@ -1,5 +1,5 @@
 /** Orders: filtered, sorted, paged list; detail with status steps, tracking, notes and a packing slip. */
-import { esc, money, count, phone, dateTime, ago, day, statusLabel, STATUS_ACTIONS, STATUS_LABELS } from '../format.js';
+import { esc, money, count, phone, dateTime, ago, day, statusLabel, STATUS_ACTIONS, STATUS_LABELS, paymentLabel } from '../format.js';
 import { dataTable, pagination, statusBadge, emptyState, notice, formDialog, printHtml, icon } from '../ui.js';
 import { orderLink, zoneName, customerCell, orderPhone, orderAddress, phoneLink, customerHref, itemsSummary, fmtDay } from './common.js';
 
@@ -63,7 +63,7 @@ const list = {
           { label: 'Customer', sort: 'customer_name', render: customerCell },
           { label: 'Area', render: (o) => esc(zoneName(ctx.meta, o.customer_zip)).replace(/\//g, '/<wbr>') },
           { label: 'Arrives', sort: 'estimated_arrival', render: (o) => esc(fmtDay(o.estimated_arrival)) },
-          { label: 'Status', sort: 'status', render: (o) => statusBadge(o.status) },
+          { label: 'Status', sort: 'status', render: (o) => `${statusBadge(o.status)}${o.payment_status && o.payment_status !== 'simulated' ? `<span class="cell-sub">${esc(paymentLabel(o.payment_status))}</span>` : ''}` },
           { label: 'Total', num: true, sort: 'total', render: (o) => `<strong>${esc(money(o.total))}</strong>${o.promo_code ? `<span class="cell-sub">Code ${esc(o.promo_code)}</span>` : ''}` }
         ]
       })
@@ -85,10 +85,10 @@ const list = {
   },
   announce: (d) => `${count(d.meta.total)} ${d.meta.total === 1 ? 'order' : 'orders'} found.`,
   csv(d) {
-    const header = ['order_id', 'created_at', 'status', 'customer_name', 'customer_email', 'customer_phone', 'customer_address', 'zone', 'estimated_arrival', 'carrier', 'tracking_number', 'items', 'promo_code', 'subtotal', 'discount', 'shipping', 'total'];
+    const header = ['order_id', 'created_at', 'status', 'payment_status', 'customer_name', 'customer_email', 'customer_phone', 'customer_address', 'zone', 'estimated_arrival', 'carrier', 'tracking_number', 'items', 'promo_code', 'subtotal', 'discount', 'shipping', 'total'];
     return {
       filename: 'amc-orders',
-      rows: [header, ...d.rows.map((o) => [o.order_id, o.created_at, o.status, o.customer_name, o.customer_email, orderPhone(o), orderAddress(o), o.customer_zip, o.estimated_arrival, o.carrier, o.tracking_number,
+      rows: [header, ...d.rows.map((o) => [o.order_id, o.created_at, o.status, o.payment_status || '', o.customer_name, o.customer_email, orderPhone(o), orderAddress(o), o.customer_zip, o.estimated_arrival, o.carrier, o.tracking_number,
         itemsSummary(o.items), o.promo_code, Number(o.subtotal), Number(o.discount), Number(o.shipping), Number(o.total)])]
     };
   }
@@ -152,7 +152,7 @@ const detail = {
       <a class="back-link" href="#/orders">${icon('chevron-left', 'icon--sm')}All orders</a>
       <section class="panel" aria-labelledby="status-title">
         <div class="order-head">
-          <div class="order-head__meta"><h2 class="section-title" id="status-title">Status</h2>${statusBadge(o.status)}<span>Updated ${esc(ago(o.updated_at || o.created_at))}</span></div>
+          <div class="order-head__meta"><h2 class="section-title" id="status-title">Status</h2>${statusBadge(o.status)}<span class="badge badge--pay-${o.payment_status === 'paid' ? 'paid' : o.payment_status === 'failed' ? 'failed' : 'other'}">${esc(paymentLabel(o.payment_status))}</span><span>Updated ${esc(ago(o.updated_at || o.created_at))}</span></div>
           <div class="actions">
             ${forward.map((s) => `<button type="button" class="btn btn--brand btn--sm" data-status="${esc(s)}" ${canEdit ? '' : 'disabled'}>${esc(STATUS_ACTIONS[s])}</button>`).join('')}
             ${stop.map((s) => `<button type="button" class="btn btn--ghost btn--sm" data-status="${esc(s)}" ${canEdit ? '' : 'disabled'}>${esc(STATUS_ACTIONS[s])}</button>`).join('')}
@@ -243,13 +243,16 @@ const detail = {
         body: stopping
           ? `<p>Order <strong>${esc(o.order_id)}</strong> for ${esc(o.customer_name)} (${esc(money(o.total))}) will be marked <strong>${esc(statusLabel(to).toLowerCase())}</strong>. This can't be undone here.${to === 'refunded' ? ' Pay the refund itself the way the customer paid.' : ''}</p>`
           : `<p>Order <strong>${esc(o.order_id)}</strong> moves from <strong>${esc(statusLabel(o.status))}</strong> to <strong>${esc(statusLabel(to))}</strong>.</p>`,
-        fieldsHtml: stopping ? '<div class="field"><label class="field__label" for="reason">Reason (required)</label><textarea class="input" id="reason" name="reason" maxlength="500" required></textarea></div>' : '',
+        fieldsHtml: stopping
+          ? `<div class="field"><label class="field__label" for="reason">Reason (required)</label><textarea class="input" id="reason" name="reason" maxlength="500" required></textarea></div>
+             <label class="switch"><input type="checkbox" name="restock" ${o.status === 'shipped' || o.status === 'delivered' ? '' : 'checked'}>Put the packs back in stock</label>`
+          : '',
         submitLabel: STATUS_ACTIONS[to],
         danger: stopping,
         validate: (v) => (stopping && (!v.reason || v.reason.length < 3) ? 'Please give a reason.' : null)
       });
       if (!values) return;
-      await patch({ status: to, expectedStatus: o.status, reason: values.reason || undefined }, `Order ${o.order_id} is now ${statusLabel(to).toLowerCase()}.`);
+      await patch({ status: to, expectedStatus: o.status, reason: values.reason || undefined, restock: stopping ? !!values.restock : undefined }, `Order ${o.order_id} is now ${statusLabel(to).toLowerCase()}.`);
     }));
     root.querySelector('#tracking-form').addEventListener('submit', (e) => {
       e.preventDefault();

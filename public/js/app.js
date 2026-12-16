@@ -1056,7 +1056,7 @@
   function renderReview() {
     const f = Object.fromEntries(new FormData(checkoutForm));
     const phone = C.normalizePhone(f.phone) || f.phone;
-    $('#rv-contact').textContent = `${f.firstName} ${f.lastName} · ${f.email} · ${phone}`;
+    $('#rv-contact').textContent = `${f.firstName} ${f.lastName} · ${f.email} · ${C.formatPhone(phone)}`;
     const est = C.estimateDelivery(f.zone);
     $('#rv-delivery').textContent = `${f.address}, ${f.area}${est ? ` · ${est.zoneLabel} · arrives ${est.label}` : ''}`;
   }
@@ -1121,8 +1121,9 @@
     err.hidden = true;
 
     let order;
+    const payment = pay.online ? (f.payment === 'delivery' ? 'delivery' : 'online') : undefined;
     try {
-      const { ok, data } = await postJson('api/orders', { items: state.cart, promoCode: state.promo, customer });
+      const { ok, data } = await postJson('api/orders', { items: state.cart, promoCode: state.promo, customer, payment });
       if (!ok) {
         $('span', err).textContent = data.message || 'Something went wrong. Please try again.';
         err.hidden = false;
@@ -1131,6 +1132,15 @@
       order = data.order;
       // The server echoes only name and email; keep the address the customer just entered.
       order.customer = { ...customer, ...(order.customer || {}) };
+      if (data.payment && data.payment.link) {
+        // Off to Flutterwave. The order is saved, so the cart is done with;
+        // the receipt is shown again when the shopper comes back.
+        store.set(PENDING_KEY, order);
+        clearCartAfterOrder();
+        location.assign(data.payment.link);
+        return;
+      }
+      if (data.payment && data.payment.error) order.paymentState = 'error';
     } catch {
       // No API (static hosting or file://): confirm locally from the same pricing rules.
       const q = C.quote(state.cart, state.promo, f.zone, quoteOptions());
@@ -1154,30 +1164,120 @@
       btn.removeAttribute('aria-busy');
     }
 
+    if (order.paymentState === 'error') store.set(PENDING_KEY, order);
     renderReceipt(order);
+    clearCartAfterOrder();
+    closeDialog('checkout-dialog');
+    openDialog('receipt-dialog');
+    $('#receipt-title').focus();
+  }
+
+  function clearCartAfterOrder() {
     state.cart = [];
     state.promo = '';
     persist();
     renderCart();
     checkoutForm.reset();
     $$('.field', checkoutForm).forEach((fl) => fl.classList.remove('is-valid', 'is-invalid'));
-    closeDialog('checkout-dialog');
+  }
+
+  // ── Online payment (Flutterwave) ──────────────────────────────────────────
+  const PENDING_KEY = 'amc.pendingPayment';
+  const pay = { online: false };
+
+  /** Offer "Pay now" only when the server has payments switched on. */
+  async function loadCheckoutOptions() {
+    if (!canUseApi) return;
+    try {
+      const res = await fetch('api/checkout-options', { headers: { Accept: 'application/json' } });
+      const data = res.ok ? await res.json() : null;
+      pay.online = !!(data && data.onlinePayment);
+    } catch {
+      pay.online = false;
+    }
+    $('#pay-choice').hidden = !pay.online;
+    if (pay.online) {
+      $('#pay-notice span').textContent = 'Online payments are handled by Flutterwave. We never see your card or Mobile Money PIN.';
+      $('#pay-footer').textContent = 'Pay by card or Mobile Money, or on delivery.';
+    }
+  }
+
+  const PAY_TEXT = {
+    paid: ['Payment received', 'Thank you. Your order is paid and confirmed.'],
+    pending: ["We're confirming your payment", "This can take a minute. We'll call you once it's through, so there's no need to pay again."],
+    failed: ["The payment didn't go through", 'Your order is saved but not paid. You can try again, or pay on delivery.'],
+    cancelled: ['Payment cancelled', 'Your order is saved but not paid. You can try again, or pay on delivery.'],
+    error: ["We couldn't open the payment page", 'Your order is saved but not paid. You can try again, or pay on delivery.'],
+    unknown: ["We're checking your payment", "We'll call you to confirm. Please don't pay twice."]
+  };
+
+  /** Back from Flutterwave: /?payment=paid&order=AMC-123456 (set by the server after checking). */
+  function returnFromPayment() {
+    const params = new URLSearchParams(location.search);
+    const result = params.get('payment');
+    if (!result) return;
+    const orderId = params.get('order') || '';
+    history.replaceState(null, '', location.pathname + location.hash);
+    const saved = store.get(PENDING_KEY, null);
+    const kind = PAY_TEXT[result] ? result : 'unknown';
+    if (saved && saved.orderId === orderId) {
+      saved.paymentState = kind;
+      if (kind === 'paid') store.set(PENDING_KEY, null);
+      renderReceipt(saved);
+    } else {
+      // Paid on another device or browser: we only know the order number.
+      const [title, text] = PAY_TEXT[kind];
+      $('#receipt').innerHTML = `
+        <div class="receipt__head">
+          <div class="receipt__badge">${icon(kind === 'paid' ? 'check' : 'info')}</div>
+          <h2 id="receipt-title" tabindex="-1">${esc(title)}</h2>
+          <p class="muted">${esc(text)}</p>
+        </div>
+        ${/^AMC-[A-Z0-9-]{1,24}$/.test(orderId) ? `<div class="receipt__ids"><div class="receipt__id">Order number<strong class="num">${esc(orderId)}</strong></div></div>` : ''}`;
+    }
     openDialog('receipt-dialog');
     $('#receipt-title').focus();
   }
 
+  async function retryPayment(btn) {
+    const saved = store.get(PENDING_KEY, null);
+    if (!saved) return;
+    btn.classList.add('is-loading');
+    btn.disabled = true;
+    const msg = $('#retry-msg');
+    try {
+      const { ok, data } = await postJson(`api/orders/${encodeURIComponent(saved.orderId)}/pay`, { email: saved.customer.email });
+      if (ok && data.link) { location.assign(data.link); return; }
+      if (ok && data.paid) {
+        saved.paymentState = 'paid';
+        store.set(PENDING_KEY, null);
+        renderReceipt(saved);
+        return;
+      }
+      msg.textContent = (data && data.message) || 'Something went wrong. Please try again.';
+    } catch {
+      msg.textContent = "We couldn't reach the shop. Check your connection and try again.";
+    }
+    btn.classList.remove('is-loading');
+    btn.disabled = false;
+  }
+
   function renderReceipt(o) {
+    const ps = o.paymentState && PAY_TEXT[o.paymentState] ? o.paymentState : null;
+    const unpaid = ps === 'failed' || ps === 'cancelled' || ps === 'error';
+    const lead = ps ? PAY_TEXT[ps] : null;
     $('#receipt').innerHTML = `
       <div class="receipt__head">
-        <div class="receipt__badge">${icon('check')}</div>
-        <h2 id="receipt-title" tabindex="-1">Thank you, ${esc(o.customer.name.split(' ')[0])}</h2>
-        <p class="muted">Your order is confirmed.</p>
+        <div class="receipt__badge">${icon(unpaid ? 'info' : 'check')}</div>
+        <h2 id="receipt-title" tabindex="-1">${lead ? esc(lead[0]) : `Thank you, ${esc(o.customer.name.split(' ')[0])}`}</h2>
+        <p class="muted">${lead ? esc(lead[1]) : 'Your order is confirmed.'}</p>
+        ${unpaid ? `<p><button type="button" class="btn btn--primary" data-action="retry-payment">Try paying again · ${fmt(o.total)}</button></p><p class="caption" id="retry-msg" role="status"></p>` : ''}
       </div>
       <div class="receipt__ids">
         <div class="receipt__id">Order number<strong class="num">${esc(o.orderId)}</strong></div>
         <div class="receipt__id">Estimated arrival<strong>${esc(o.estimatedArrival)}</strong></div>
       </div>
-      <p class="notice">${icon('truck', 'icon--sm')}<span>Delivered by ${esc(o.carrier)} on dry ice. We'll call ${esc(o.customer.phone || 'you')} to arrange delivery.</span></p>
+      <p class="notice">${icon('truck', 'icon--sm')}<span>Delivered by ${esc(o.carrier)} on dry ice. We'll call ${esc(o.customer.phone ? C.formatPhone(o.customer.phone) : 'you')} to arrange delivery.</span></p>
       <ul class="mini-lines">
         ${o.lines.map((l) => `<li><span>${l.qty} × ${esc(l.name)}</span><span>${fmt(l.lineTotal)}</span></li>`).join('')}
       </ul>
@@ -1289,6 +1389,7 @@
       case 'reset-filters': return resetFilters();
       case 'checkout': return openCheckout();
       case 'print': return window.print();
+      case 'retry-payment': return retryPayment(t);
       case 'go':
         closeDialog('cart-dialog');
         return document.querySelector(d.href)?.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth' });
@@ -1449,4 +1550,6 @@
   else setTimeout(later, 0);
   loadStock();
   recheckSavedPromo();
+  loadCheckoutOptions();
+  returnFromPayment();
 })();

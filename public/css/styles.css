@@ -779,3 +779,15 @@ body.has-dialog { overflow: hidden; }
   .receipt__actions, .modal__close { display: none !important; }
   .receipt__id { border: 1px solid #ccc; }
 }
+
+/* Checkout: payment choice */
+.pay-choice { display: grid; gap: var(--sp-2); border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.pay-option { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--c-border); border-radius: var(--r-md); background: var(--c-surface); cursor: pointer; }
+.pay-option:has(input:checked) { border-color: var(--c-brand); box-shadow: 0 0 0 1px var(--c-brand); }
+.pay-option input { margin-top: 4px; accent-color: var(--c-brand); }
+.pay-option > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+/* Fieldsets size to their longest line by default; let checkout steps shrink and wrap. */
+.checkout__step { min-inline-size: 0; }
+.review-block > div { min-width: 0; }
+.review-block p { overflow-wrap: anywhere; }
+.checkout__nav .btn--primary { flex: 1; min-width: 0; white-space: normal; text-wrap: balance; }
