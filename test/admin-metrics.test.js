@@ -308,3 +308,20 @@ test('admin search text cannot break out of a PostgREST filter', () => {
   assert.equal(cleanQuery(42), '');
   assert.ok(cleanQuery('x'.repeat(500)).length <= 80);
 });
+
+test('churn counts subscriptions running at any point in the range', () => {
+  const range = M.resolveRange({ preset: '30d' }, NOW);
+  const r = M.churn([
+    { start: '2026-10-01T00:00:00Z', end: null }, // running throughout
+    { start: '2026-10-01T00:00:00Z', end: '2026-12-01T00:00:00Z' }, // ended in range
+    { start: '2026-12-05T00:00:00Z', end: '2026-12-10T00:00:00Z' }, // started and ended in range
+    { start: '2026-09-01T00:00:00Z', end: '2026-10-01T00:00:00Z' } // ended before
+  ], range);
+  assert.deepEqual(r, { ended: 2, base: 3 });
+  assert.ok(r.ended <= r.base);
+});
+
+test('customers before the phone column: phone read from the address', () => {
+  const { customers } = M.buildCustomers([order({ customer_address: 'Plot 4 · Tel +256770000001' })], [], NOW);
+  assert.equal(customers[0].phone, '+256770000001');
+});
