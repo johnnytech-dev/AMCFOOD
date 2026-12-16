@@ -9,6 +9,8 @@ const catalog = require('./public/js/catalog.js');
 const { createStore, shortfallMessage } = require('./lib/store.js');
 const { createAdminApi } = require('./lib/admin-api.js');
 const { createPayments, orderIdFromTxRef, checkPayment } = require('./lib/payments.js');
+const { createAuth } = require('./lib/auth.js');
+const { writeAudit } = require('./lib/audit.js');
 
 // ─── Environment (.env is optional) ──────────────────────────────────────────
 const envPath = path.join(__dirname, '.env');
@@ -88,15 +90,8 @@ function rateLimit(max, windowMs) {
   };
 }
 
-function requireAdmin(req, res, next) {
-  const header = req.get('authorization') || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
-  const given = Buffer.from(token);
-  const expected = Buffer.from(ADMIN_TOKEN || '');
-  const ok = ADMIN_TOKEN && given.length === expected.length && crypto.timingSafeEqual(given, expected);
-  if (!ok) return res.status(401).json({ success: false, message: 'Unauthorized.' });
-  next();
-}
+// Admin sign-in: staff logins (email + password) or the ADMIN_TOKEN as the owner's master key.
+const auth = createAuth({ getSupabase, adminToken: ADMIN_TOKEN });
 
 // ─── Catalog API ─────────────────────────────────────────────────────────────
 app.get('/api/products', async (req, res) => {
@@ -310,9 +305,9 @@ async function applyTransaction(tx, source) {
   if (!order) return 'unknown';
   if (order.payment_status === 'paid') return 'paid';
   const check = checkPayment(tx, order);
-  const log = (action, after) => supabase.from('admin_audit_log').insert([{
-    action, target: orderId, before: { payment_status: order.payment_status, status: order.status }, after, ip: source
-  }]).then(({ error }) => error && console.warn('Audit log:', error.message));
+  const log = (action, after) => writeAudit(supabase, {
+    action, target: orderId, before: { payment_status: order.payment_status, status: order.status }, after, ip: source, actor: 'Flutterwave'
+  }).then(({ error }) => error && console.warn('Audit log:', error.message));
 
   if (check.paid) {
     const patch = { payment_status: 'paid', updated_at: new Date().toISOString() };
@@ -421,7 +416,18 @@ app.post('/api/newsletter', rateLimit(5, 60_000), async (req, res) => {
 // ─── Admin (requires ADMIN_TOKEN) ────────────────────────────────────────────
 // Every route in lib/admin-api.js is behind requireAdmin. The original
 // GET /api/admin/orders and /api/admin/subscribers responses are unchanged.
-app.use('/api/admin', requireAdmin, createAdminApi({ getSupabase, catalog, rateLimit, store }));
+// Sign in with email and password. Everything else under /api/admin needs a session or the ADMIN_TOKEN.
+app.post('/api/admin/login', rateLimit(10, 60_000), async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const b = req.body || {};
+    const data = await auth.login({ email: b.email, password: typeof b.password === 'string' ? b.password : '', ip: req.ip, userAgent: req.get('user-agent') });
+    res.json({ success: true, data });
+  } catch (err) {
+    res.status(err.status || 500).json({ success: false, message: err.status ? err.message : 'Server error.' });
+  }
+});
+app.use('/api/admin', auth.requireAdmin, createAdminApi({ getSupabase, catalog, rateLimit, store, auth }));
 
 // ─── Fallbacks ───────────────────────────────────────────────────────────────
 app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'Not found.' }));

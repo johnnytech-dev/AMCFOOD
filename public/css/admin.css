@@ -56,7 +56,7 @@
   .sidebar { display: flex; flex-direction: column; gap: var(--sp-6); position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: var(--sp-6) var(--sp-3); background: var(--c-brand); color: var(--c-text-inverse); }
   .sidebar__brand { display: block; padding: 0 var(--sp-3); color: var(--c-text-inverse); }
   .sidebar__brand svg { height: 30px; width: auto; }
-  .sidebar__foot { margin-top: auto; padding: 0 var(--sp-3); color: var(--c-text-inverse-muted); }
+  .sidebar__foot { margin-top: auto; padding: 0 var(--sp-3); color: var(--c-text-inverse-muted); display: grid; gap: var(--sp-2); justify-items: start; }
   .tabbar { display: none; }
   .main { padding-bottom: var(--sp-12); }
 }
@@ -296,6 +296,7 @@ tbody.group > tr:first-child > * { border-top: 2px solid var(--c-border); }
 .a-timeline li.is-note::before { border-color: var(--c-accent); }
 .a-timeline__when { font-size: var(--fs-caption); color: var(--c-text-muted); }
 .a-timeline__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.a-timeline__who { font-size: var(--fs-caption); color: var(--c-text-muted); }
 
 .actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .order-head { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; justify-content: space-between; }
@@ -368,3 +369,13 @@ textarea.input { min-height: 88px; padding-top: 8px; resize: vertical; }
   @page { margin: 14mm; }
 }
 .inline-icon { display: flex; align-items: center; gap: var(--sp-2); }
+
+/* ── Sign in, staff ─────────────────────────────────────────────────────── */
+.login__fields { display: grid; gap: var(--sp-4); }
+.notice--error { background: #fbe9e5; color: #7a2410; border-color: #efc2b6; }
+.link-btn { justify-self: center; border: 0; background: none; padding: 4px 0; color: var(--c-brand); font: inherit; font-size: var(--fs-small); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:hover { color: var(--c-accent); }
+.link-btn--inverse { color: var(--c-text-inverse); justify-self: start; }
+.link-btn--inverse:hover { color: #fff; }
+.whoami { color: var(--c-text-inverse); font-weight: 600; }
+.sheet__foot { display: grid; gap: var(--sp-2); justify-items: start; margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid rgba(255,255,255,.15); color: var(--c-text-inverse-muted); font-size: var(--fs-small); }

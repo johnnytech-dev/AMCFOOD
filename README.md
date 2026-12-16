@@ -19,6 +19,7 @@ lib/admin-api.js        Admin API routes (/api/admin/*)
 lib/admin-metrics.js    Report calculations: KPIs, customers, delivery… (unit tested)
 lib/store.js            Live promo codes and stock for checkout
 lib/payments.js         Online payments with Flutterwave (unit tested)
+lib/auth.js             Staff sign-in: passwords, sessions, the ADMIN_TOKEN master key (unit tested)
 supabase_schema.sql     Database tables for orders and newsletter subscribers
 supabase/migrations/    Later database changes, run in order in the SQL Editor
 scripts/                Seed and clear marked TEST data
@@ -51,6 +52,20 @@ It adds the `customer_phone` column (until then the phone number is saved inside
 
 Then run `supabase/migrations/20261216b_stock_reservation.sql` the same way. It makes checkout check and take stock in one locked step, so two orders placed at the same moment can't both get the last pack. Until it has been run, checkout checks stock first and takes it after saving the order.
 
+Then run `supabase/migrations/20261217_staff_logins.sql`. It adds a login for each staff member (see **Staff logins** below).
+
+### Staff logins
+
+Each person signs in at `/admin.html` with their own email and password, so the **Activity log** shows who made each change.
+
+1. Sign in with the admin password (`ADMIN_TOKEN`): click "Owner? Use the admin password instead".
+2. Open **Staff**, add yourself as an **Owner**, then add your staff (role **Staff**).
+3. Give each person their password in person or by phone. They can change it under "Change my password" in the sidebar.
+
+Staff can use every dashboard. Owners can also add people, set new passwords and switch accounts off (that signs them out at once). Nobody can switch off or demote their own account. Sessions last 12 hours. After 5 wrong passwords for one email, or 20 from one address, sign-in is paused for 15 minutes. Passwords are stored as scrypt hashes and sessions as hashes of their tokens.
+
+The admin password keeps working as the owner's master key, so you can't be locked out. Keep it long and private, and change it in Vercel if it leaks.
+
 ### Test data
 
 ```bash
@@ -81,11 +96,15 @@ The clear script also removes the rows database triggers create for those orders
 
 ### Admin API
 
-Every `/api/admin/*` route needs `Authorization: Bearer $ADMIN_TOKEN` and answers `{ success, data, meta }`. Date ranges are `?preset=today|7d|30d|90d|month` or `?from=YYYY-MM-DD&to=YYYY-MM-DD` (Kampala days, inclusive); lists take `page`, `pageSize` (max 100) and `q`. Write routes are rate limited (60 a minute) and recorded in `admin_audit_log`.
+Every `/api/admin/*` route needs `Authorization: Bearer <token>`, where the token is a staff session from `POST /api/admin/login` (`{ "email", "password" }` → `{ token, expiresAt, user }`) or the `ADMIN_TOKEN`, and answers `{ success, data, meta }`. Date ranges are `?preset=today|7d|30d|90d|month` or `?from=YYYY-MM-DD&to=YYYY-MM-DD` (Kampala days, inclusive); lists take `page`, `pageSize` (max 100) and `q`. Write routes are rate limited (60 a minute) and recorded in `admin_audit_log`.
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/api/admin/meta` | Whether the migration has run, statuses and allowed next steps, zones |
+| GET | `/api/admin/meta` | Whether the migration has run, statuses and allowed next steps, zones, who is signed in (`me`) |
+| POST | `/api/admin/logout` | Ends this session |
+| POST | `/api/admin/me/password` | `{ current, password }`: change your own password; your other sessions end |
+| GET / POST | `/api/admin/staff` | Owners only: list accounts; add one `{ name, email, role, password }` |
+| PATCH | `/api/admin/staff/:id` | Owners only: `name`, `role`, `active`, `password` |
 | GET | `/api/admin/metrics/overview` | KPIs vs the previous period, sales over time, top products, zones, statuses, latest orders, alerts |
 | GET | `/api/admin/orders` | Filters `status` (or `open`), `zone`, `promo` (code, `any`, `none`), dates, `q`; `sort`, `dir`. Without parameters: the latest 100 and an `orders` field, as before |
 | GET / PATCH | `/api/admin/orders/:orderId` | Detail with history and notes. PATCH `{ status, expectedStatus, reason }`, `{ trackingNumber, carrier }` or `{ note }` |

@@ -47,3 +47,21 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   if (!res.ok || !data.success) throw new ApiError(data.message || `Request failed (HTTP ${res.status}).`, res.status);
   return data;
 }
+
+/** Email + password → { token, expiresAt, user }. Throws ApiError with a readable message. */
+export async function login(email, password) {
+  let res;
+  try {
+    res = await fetch('api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+  } catch {
+    throw new ApiError('Could not reach the server. Check your connection, or that the API is running.', 0);
+  }
+  const data = await res.json().catch(() => null);
+  if (!data) throw new ApiError(`The server did not answer with data (HTTP ${res.status}). Is the API running here?`, res.status);
+  if (!res.ok || !data.success) throw new ApiError(data.message || `Sign in failed (HTTP ${res.status}).`, res.status);
+  return data.data;
+}

@@ -178,7 +178,7 @@ export function formDialog({ title, body = '', fieldsHtml = '', submitLabel = 'S
       const values = {};
       for (const el of form.elements) {
         if (!el.name) continue;
-        values[el.name] = el.type === 'checkbox' ? el.checked : el.value.trim();
+        values[el.name] = el.type === 'checkbox' ? el.checked : el.type === 'password' ? el.value : el.value.trim();
       }
       const problem = validate ? validate(values) : null;
       if (problem) {

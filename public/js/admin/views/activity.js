@@ -3,7 +3,7 @@ import { esc, dateTime, ago, statusLabel, money } from '../format.js';
 import { pagination, emptyState } from '../ui.js';
 import { orderHref } from './common.js';
 
-const TYPES = [['', 'All changes'], ['order', 'Orders'], ['product', 'Products & stock'], ['payment', 'Payments'], ['promo', 'Promotions'], ['review', 'Reviews']];
+const TYPES = [['', 'All changes'], ['order', 'Orders'], ['product', 'Products & stock'], ['payment', 'Payments'], ['promo', 'Promotions'], ['review', 'Reviews'], ['staff', 'Staff accounts']];
 
 const LABELS = {
   'order.status': 'Order status',
@@ -18,8 +18,12 @@ const LABELS = {
   'review.hide': 'Review hidden',
   'review.restore': 'Review back in queue',
   'payment.paid': 'Payment received',
-  'payment.mismatch': 'Payment needs checking'
+  'payment.mismatch': 'Payment needs checking',
+  'staff.create': 'Staff account added',
+  'staff.update': 'Staff account changed',
+  'staff.password': 'Password changed'
 };
+const ROLES = { owner: 'Owner', staff: 'Staff' };
 
 const show = (v) => {
   if (v === null || v === undefined || v === '') return 'empty';
@@ -35,6 +39,16 @@ function describe(e) {
     case 'order.status': return `${statusLabel(b.status)} → ${statusLabel(a.status)}${a.reason ? ` · “${a.reason}”` : ''}${a.restocked ? ' · packs put back in stock' : ''}`;
     case 'payment.paid': return `${money(a.amount)} via Flutterwave (transaction ${a.transaction_id})${a.status ? `, order ${statusLabel(b.status)} → ${statusLabel(a.status)}` : ''}`;
     case 'payment.mismatch': return `Flutterwave reports ${a.currency || ''} ${a.amount} (transaction ${a.transaction_id}), which doesn't match the order (${a.reason}). Check it in the Flutterwave dashboard before sending.`;
+    case 'staff.create': return `${a.name}, ${ROLES[a.role] || a.role}`;
+    case 'staff.password': return a.changedBy === 'self' ? 'Changed their own password' : 'New password set by an owner';
+    case 'staff.update': {
+      const parts = [];
+      if ('name' in a) parts.push(`name ${show(b.name)} → ${show(a.name)}`);
+      if ('role' in a) parts.push(`role ${ROLES[b.role] || show(b.role)} → ${ROLES[a.role] || show(a.role)}`);
+      if ('active' in a) parts.push(a.active ? 'switched back on' : 'switched off');
+      if (a.passwordReset) parts.push('new password set');
+      return parts.join(', ') || 'No change';
+    }
     case 'order.tracking': return `Tracking ${show(a.tracking_number)}, carrier ${show(a.carrier)}`;
     case 'order.note': return `“${a.note || ''}”`;
     case 'product.stock': return `On hand ${show(b.on_hand)} → ${show(a.on_hand)}, low at ${show(b.low_threshold)} → ${show(a.low_threshold)}`;
@@ -90,6 +104,7 @@ export default {
           <span class="a-timeline__when">${esc(dateTime(e.created_at))} · ${esc(ago(e.created_at))}</span>
           <span><strong>${esc(LABELS[e.action] || e.action)}</strong>${e.target ? ` · ${targetLink(e)}` : ''}</span>
           <span class="a-timeline__text">${esc(describe(e))}</span>
+          ${e.actor ? `<span class="a-timeline__who">By ${esc(e.actor)}</span>` : ''}
         </li>`).join('')}</ol></section>` : emptyState({ title: 'No data yet', text: 'No changes match. Changes made in the admin appear here.' })}
       ${pagination(d.meta)}`;
   },
@@ -106,7 +121,7 @@ export default {
   csv(d) {
     return {
       filename: 'amc-activity',
-      rows: [['when', 'action', 'target', 'before', 'after', 'ip'], ...d.rows.map((e) => [e.created_at, e.action, e.target, JSON.stringify(e.before), JSON.stringify(e.after), e.ip])]
+      rows: [['when', 'who', 'action', 'target', 'before', 'after', 'ip'], ...d.rows.map((e) => [e.created_at, e.actor || '', e.action, e.target, JSON.stringify(e.before), JSON.stringify(e.after), e.ip])]
     };
   }
 };

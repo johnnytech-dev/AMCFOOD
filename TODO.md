@@ -86,7 +86,7 @@
 - [x] Checkout refuses an order for more packs than are left.
 - [x] Ran `supabase/migrations/20261216b_stock_reservation.sql` (16 Dec 2026). Tested: five simultaneous orders for the last pack, exactly one succeeds; a short order takes nothing.
 - [ ] Stock for box portions: curated and custom boxes don't take stock yet.
-- [ ] One login per staff member instead of the shared `ADMIN_TOKEN`, so the activity log can say who made each change.
+- [x] One login per staff member (owner or staff), with the `ADMIN_TOKEN` kept as the owner's master key. The activity log shows who made each change. **Needs `supabase/migrations/20261217_staff_logins.sql` to be run.**
 - [ ] Rate limits are kept in memory, so on Vercel they apply per server instance.
 - [ ] A database trigger fills `order_items` from orders but misreads some lines; the admin reads the order's own items instead.
 - [ ] The old `products` and `store_settings` tables still hold USD data. Nothing reads them (`catalog.js` is the source of truth); delete them when convenient.

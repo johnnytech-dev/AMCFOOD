@@ -7,10 +7,10 @@
  *     mount?(root, data, ctx), csv?(data, ctx) → { filename, rows }, detail? }
  * `detail` is the same shape, for #/<dashboard>/<id>.
  */
-import { api, getToken, setToken, clearToken, setUnauthorizedHandler } from './api.js';
+import { api, getToken, setToken, clearToken, setUnauthorizedHandler, login } from './api.js';
 import { parseHash, navigate, setQuery } from './router.js';
 import { resetCharts, mountCharts } from './charts.js';
-import { skeleton, errorState, announce, toast, download, notice, icon } from './ui.js';
+import { skeleton, errorState, announce, toast, download, notice, icon, formDialog } from './ui.js';
 import { esc, PRESETS, rangeLabel, rangeQuery, resolveRange, kampalaDate, toCsv, ago } from './format.js';
 
 import overview from './views/overview.js';
@@ -23,6 +23,7 @@ import promotions from './views/promotions.js';
 import marketing from './views/marketing.js';
 import reviews from './views/reviews.js';
 import activity from './views/activity.js';
+import staff from './views/staff.js';
 
 const DASHBOARDS = [
   { path: 'overview', label: 'Overview', icon: 'home', view: overview, tab: true },
@@ -34,8 +35,12 @@ const DASHBOARDS = [
   { path: 'promotions', label: 'Promotions', icon: 'tag', view: promotions },
   { path: 'marketing', label: 'Marketing', icon: 'mail', view: marketing },
   { path: 'reviews', label: 'Reviews', icon: 'star', view: reviews },
-  { path: 'activity', label: 'Activity log', icon: 'activity', view: activity }
+  { path: 'activity', label: 'Activity log', icon: 'activity', view: activity },
+  { path: 'staff', label: 'Staff', icon: 'key', view: staff, ownerOnly: true }
 ];
+
+/** Dashboards this person may open (Staff is for owners only; the server checks too). */
+const visibleDashboards = () => DASHBOARDS.filter((d) => !d.ownerOnly || (state.meta && state.meta.me && state.meta.me.role === 'owner'));
 
 const $ = (s) => document.querySelector(s);
 const RANGE_KEY = 'amc.admin.range';
@@ -76,13 +81,47 @@ function context(route) {
 // ── Navigation markup ──────────────────────────────────────────────────────
 function buildNav() {
   const link = (d, cls = '') => `<li><a class="${cls}" href="#/${d.path}" data-nav="${d.path}">${icon(d.icon)}<span>${esc(d.label)}</span></a></li>`;
-  $('#nav').innerHTML = DASHBOARDS.map((d) => link(d)).join('');
-  $('#more-nav').innerHTML = DASHBOARDS.map((d) => link(d)).join('');
+  $('#nav').innerHTML = visibleDashboards().map((d) => link(d)).join('');
+  $('#more-nav').innerHTML = visibleDashboards().map((d) => link(d)).join('');
   $('#tabbar').innerHTML = DASHBOARDS.filter((d) => d.tab).map((d) => `<li><a href="#/${d.path}" data-nav="${d.path}">${icon(d.icon)}<span>${esc(d.short || d.label)}</span></a></li>`).join('')
     + `<li><button type="button" id="more-open" aria-haspopup="dialog">${icon('more')}<span>More</span></button></li>`;
   $('#more-open').addEventListener('click', () => $('#more-dialog').showModal());
-  $('#more-close').addEventListener('click', () => $('#more-dialog').close());
-  $('#more-nav').addEventListener('click', (e) => { if (e.target.closest('a')) $('#more-dialog').close(); });
+}
+
+/** "Signed in as …" in the sidebar and the phone menu. */
+function renderWhoami() {
+  const me = state.meta && state.meta.me;
+  const text = !me ? '' : me.viaToken ? 'Signed in with the admin password' : `Signed in as ${me.name}${me.role === 'owner' ? ' (owner)' : ''}`;
+  for (const id of ['#whoami', '#whoami-sheet']) {
+    $(id).textContent = text;
+    $(id).className = 'whoami';
+  }
+  const canChange = !!(me && !me.viaToken);
+  $('#my-password').hidden = !canChange;
+  $('#my-password-sheet').hidden = !canChange;
+}
+
+async function changeMyPassword() {
+  $('#more-dialog').open && $('#more-dialog').close();
+  const values = await formDialog({
+    title: 'Change my password',
+    body: '<p>Other devices where you are signed in will be signed out.</p>',
+    fieldsHtml: `
+      <div class="field"><label class="field__label" for="pw-current">Current password</label><input class="input" id="pw-current" name="current" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label class="field__label" for="pw-new">New password</label><input class="input" id="pw-new" name="password" type="password" autocomplete="new-password" minlength="10" required aria-describedby="pw-hint"><p class="field__help" id="pw-hint">At least 10 characters.</p></div>
+      <div class="field"><label class="field__label" for="pw-repeat">New password again</label><input class="input" id="pw-repeat" name="repeat" type="password" autocomplete="new-password" required></div>`,
+    submitLabel: 'Change password',
+    validate: (v) => (!v.current ? 'Enter your current password.'
+      : !v.password || v.password.length < 10 ? 'The new password needs at least 10 characters.'
+        : v.password !== v.repeat ? 'The two new passwords are different.' : null)
+  });
+  if (!values) return;
+  try {
+    await api('/me/password', { method: 'POST', body: { current: values.current, password: values.password } });
+    toast('Your password has been changed.');
+  } catch (err) {
+    toast(err.message, 'error');
+  }
 }
 
 function markNav(path) {
@@ -91,6 +130,7 @@ function markNav(path) {
     else a.removeAttribute('aria-current');
   });
   const inTabs = DASHBOARDS.find((d) => d.path === path && d.tab);
+  if (!$('#more-open')) return;
   $('#more-open').classList.toggle('is-current', !inTabs);
 }
 
@@ -251,12 +291,27 @@ async function render({ keepFocus = false } = {}) {
 }
 
 // ── Sign in / out ──────────────────────────────────────────────────────────
+let loginMode = 'staff'; // or 'token' (the owner's admin password)
+
+function setLoginMode(mode) {
+  loginMode = mode;
+  const staffMode = mode === 'staff';
+  $('#staff-fields').hidden = !staffMode;
+  $('#token-field').hidden = staffMode;
+  $('#login-help').textContent = staffMode
+    ? 'Sign in with your staff email and password.'
+    : "Sign in with the admin password (the ADMIN_TOKEN in the server's settings). It is kept only for this browser tab.";
+  $('#login-mode').textContent = staffMode ? 'Owner? Use the admin password instead' : 'Use a staff email and password instead';
+  $('#login-error').hidden = true;
+}
+
 function showLogin(message) {
   $('#app').hidden = true;
   $('#login-view').hidden = false;
-  $('#token-field').classList.toggle('is-invalid', !!message);
-  if (message) $('#token-error').textContent = message;
-  $('#token').focus();
+  const err = $('#login-error');
+  err.hidden = !message;
+  err.textContent = message || '';
+  (loginMode === 'staff' ? ($('#login-email').value ? $('#login-password') : $('#login-email')) : $('#token')).focus();
 }
 
 async function start() {
@@ -264,11 +319,13 @@ async function start() {
     const res = await api('/meta');
     state.meta = res.data;
   } catch (err) {
-    if (err.status === 401) return showLogin('That token was not accepted.');
+    if (err.status === 401) return showLogin(loginMode === 'token' ? 'That admin password was not accepted.' : 'Please sign in.');
     return showLogin(err.message);
   }
   $('#login-view').hidden = true;
   $('#app').hidden = false;
+  buildNav();
+  renderWhoami();
   renderBanner();
   if (!location.hash || location.hash === '#') history.replaceState(null, '', '#/overview');
   state.lastPath = null;
@@ -276,6 +333,8 @@ async function start() {
 }
 
 function signOut(message) {
+  // End the session on the server too (best effort; the token is forgotten either way).
+  if (getToken().startsWith('amcs_')) api('/logout', { method: 'POST' }).catch(() => {});
   clearToken();
   state.meta = null;
   state.current = null;
@@ -288,14 +347,43 @@ setUnauthorizedHandler(() => signOut('Your session has ended. Sign in again.'));
 
 $('#login').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const token = $('#token').value.trim();
-  if (!token) return showLogin('Enter your admin token.');
-  setToken(token);
-  $('#token').value = '';
-  $('#login-submit').classList.add('is-loading');
+  const btn = $('#login-submit');
+  if (loginMode === 'token') {
+    const token = $('#token').value.trim();
+    if (!token) return showLogin('Enter the admin password.');
+    setToken(token);
+    $('#token').value = '';
+  } else {
+    const email = $('#login-email').value.trim();
+    const password = $('#login-password').value;
+    if (!email || !password) return showLogin('Enter your email and password.');
+    btn.classList.add('is-loading');
+    btn.disabled = true;
+    try {
+      const session = await login(email, password);
+      setToken(session.token);
+      $('#login-password').value = '';
+    } catch (err) {
+      btn.classList.remove('is-loading');
+      btn.disabled = false;
+      $('#login-password').value = '';
+      return showLogin(err.message);
+    }
+  }
+  btn.classList.add('is-loading');
+  btn.disabled = true;
   await start();
-  $('#login-submit').classList.remove('is-loading');
+  btn.classList.remove('is-loading');
+  btn.disabled = false;
 });
+$('#login-mode').addEventListener('click', () => {
+  setLoginMode(loginMode === 'staff' ? 'token' : 'staff');
+  (loginMode === 'staff' ? $('#login-email') : $('#token')).focus();
+});
+$('#my-password').addEventListener('click', changeMyPassword);
+$('#my-password-sheet').addEventListener('click', changeMyPassword);
+$('#more-close').addEventListener('click', () => $('#more-dialog').close());
+$('#more-nav').addEventListener('click', (e) => { if (e.target.closest('a')) $('#more-dialog').close(); });
 
 $('#logout').addEventListener('click', () => signOut());
 $('#refresh').addEventListener('click', async () => {
