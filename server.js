@@ -11,6 +11,9 @@ const { createAdminApi } = require('./lib/admin-api.js');
 const { createPayments, orderIdFromTxRef, checkPayment } = require('./lib/payments.js');
 const { createAuth } = require('./lib/auth.js');
 const { writeAudit } = require('./lib/audit.js');
+const { createExpiry } = require('./lib/expiry.js');
+const { createRateLimiter } = require('./lib/ratelimit.js');
+const { createMailer } = require('./lib/email.js');
 
 // ─── Environment (.env is optional) ──────────────────────────────────────────
 const envPath = path.join(__dirname, '.env');
@@ -45,6 +48,15 @@ const payments = createPayments({ secretKey: process.env.FLW_SECRET_KEY, secretH
 if (payments.enabled) console.log(`Online payments on (Flutterwave)${payments.webhookEnabled ? '' : '; set FLW_SECRET_HASH to receive webhooks'}.`);
 const payOnlineAvailable = () => payments.enabled && !!supabase;
 /** Public address of the site, for Flutterwave's redirect. */
+// Order confirmation emails (Resend). Off until RESEND_API_KEY and EMAIL_FROM are set.
+const mailer = createMailer({
+  apiKey: process.env.RESEND_API_KEY,
+  from: process.env.EMAIL_FROM,
+  replyTo: process.env.EMAIL_REPLY_TO,
+  shopUrl: (process.env.SITE_URL || '').replace(/\/+$/, ''),
+  contactPhone: '+256 709 477 864'
+});
+if (mailer.enabled) console.log('Order confirmation emails on (Resend).');
 const siteUrl = (req) => (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
 // Promo codes and stock set in the admin, cached for 30 seconds.
 const store = createStore({ getSupabase });
@@ -74,24 +86,13 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const str = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 /** Tiny in-memory rate limit: `max` requests per `windowMs` per IP and route. */
-function rateLimit(max, windowMs) {
-  const hits = new Map();
-  return (req, res, next) => {
-    const key = `${req.ip}|${req.path}`;
-    const now = Date.now();
-    const entry = hits.get(key);
-    if (!entry || now - entry.start > windowMs) {
-      hits.set(key, { start: now, count: 1 });
-    } else if (++entry.count > max) {
-      return res.status(429).json({ success: false, message: 'Too many requests. Please wait a minute and try again.' });
-    }
-    if (hits.size > 10000) hits.clear();
-    next();
-  };
-}
+// Shared across server instances once the staff logins migration has run.
+const { rateLimit } = createRateLimiter({ getSupabase });
 
 // Admin sign-in: staff logins (email + password) or the ADMIN_TOKEN as the owner's master key.
 const auth = createAuth({ getSupabase, adminToken: ADMIN_TOKEN });
+// Online orders unpaid after 24 hours are cancelled and their packs put back.
+const expiry = createExpiry({ getSupabase, onExpired: () => store.invalidate() });
 
 // ─── Catalog API ─────────────────────────────────────────────────────────────
 app.get('/api/products', async (req, res) => {
@@ -184,6 +185,8 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
     return res.status(400).json({ success: false, message: 'Please check your name, email, phone number, address and delivery area.' });
   }
 
+  // Free the stock of abandoned online payments first (at most every 10 minutes).
+  await expiry.sweep();
   const options = await liveCatalog();
   const quote = catalog.quote(items, promoCode, zone.id, options);
   if (quote.rejected.length) {
@@ -256,6 +259,9 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
     store.invalidate();
   }
 
+  // Pay on delivery (or no payment): confirmed now. Online: emailed once paid.
+  if (!payOnline) await mailer.sendOrderConfirmation(record);
+
   let payment = null;
   if (payOnline) {
     try {
@@ -309,13 +315,26 @@ async function applyTransaction(tx, source) {
     action, target: orderId, before: { payment_status: order.payment_status, status: order.status }, after, ip: source, actor: 'Flutterwave'
   }).then(({ error }) => error && console.warn('Audit log:', error.message));
 
+  if (check.paid && order.status === 'cancelled') {
+    // Paid after the order was cancelled (e.g. for not being paid in time): the
+    // money is real, so record it, but staff must reopen or refund by hand.
+    const { data: updated } = await supabase.from('orders').update({ payment_status: 'paid', updated_at: new Date().toISOString() })
+      .eq('order_id', orderId).neq('payment_status', 'paid').select('order_id');
+    if (updated && updated.length) {
+      await log('payment.mismatch', { reason: 'paid after the order was cancelled; refund it, or contact the customer and place it again', transaction_id: tx.id, amount: Number(tx.amount), currency: tx.currency, via: source });
+    }
+    return 'paid';
+  }
   if (check.paid) {
     const patch = { payment_status: 'paid', updated_at: new Date().toISOString() };
     if (order.status === 'pending') patch.status = 'confirmed';
     const { data: updated, error } = await supabase.from('orders').update(patch)
       .eq('order_id', orderId).neq('payment_status', 'paid').select('order_id');
     if (error) throw new Error(error.message);
-    if (updated.length) await log('payment.paid', { ...patch, transaction_id: tx.id, amount: Number(tx.amount), currency: tx.currency, via: source });
+    if (updated.length) {
+      await log('payment.paid', { ...patch, transaction_id: tx.id, amount: Number(tx.amount), currency: tx.currency, via: source });
+      await mailer.sendOrderConfirmation({ ...order, ...patch });
+    }
     return 'paid';
   }
   if (tx.status === 'successful') {
@@ -427,7 +446,7 @@ app.post('/api/admin/login', rateLimit(10, 60_000), async (req, res) => {
     res.status(err.status || 500).json({ success: false, message: err.status ? err.message : 'Server error.' });
   }
 });
-app.use('/api/admin', auth.requireAdmin, createAdminApi({ getSupabase, catalog, rateLimit, store, auth }));
+app.use('/api/admin', auth.requireAdmin, createAdminApi({ getSupabase, catalog, rateLimit, store, auth, expiry }));
 
 // ─── Fallbacks ───────────────────────────────────────────────────────────────
 app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'Not found.' }));

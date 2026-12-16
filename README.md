@@ -20,6 +20,9 @@ lib/admin-metrics.js    Report calculations: KPIs, customers, delivery… (unit 
 lib/store.js            Live promo codes and stock for checkout
 lib/payments.js         Online payments with Flutterwave (unit tested)
 lib/auth.js             Staff sign-in: passwords, sessions, the ADMIN_TOKEN master key (unit tested)
+lib/expiry.js           Cancels online orders left unpaid for 24 hours and restocks them
+lib/email.js            Order confirmation emails with Resend
+lib/ratelimit.js        Rate limits, shared through the database once migrated
 supabase_schema.sql     Database tables for orders and newsletter subscribers
 supabase/migrations/    Later database changes, run in order in the SQL Editor
 scripts/                Seed and clear marked TEST data
@@ -151,7 +154,18 @@ Shoppers can pay online by card or MTN / Airtel Mobile Money in UGX, or choose t
 3. In **Account settings**, turn off "Enable dashboard payment options", so checkout offers exactly card and Uganda Mobile Money.
 4. Set `FLW_SECRET_KEY` and `FLW_SECRET_HASH` (and `SITE_URL`, e.g. `https://amcfood.vercel.app`) in Vercel → Settings → Environment Variables, then redeploy.
 
+Online orders nobody pays for within **24 hours** are cancelled automatically and their packs go back in stock. This runs when an order is placed or the admin is opened (at most every 10 minutes), so it needs no scheduler; the Activity log shows it as done by "System". If a payment still arrives after that, the order is marked paid and listed under "Payment needs checking" so you can refund it or place it again.
+
 How it works: an online order is saved as **pending / awaiting payment** and its stock is held. The shopper pays on Flutterwave's page. The order only becomes **paid / confirmed** after the server has looked the transaction up with Flutterwave and the status, currency (UGX), amount and order number all match, whether the shopper comes back or only the webhook arrives. A payment whose amount or currency doesn't match is not accepted and shows up in the admin's **Activity log** under "Payment needs checking". Unpaid orders show on the Overview as stuck in pending; cancel them in the admin and tick "Put the packs back in stock".
+
+## Order confirmation emails
+
+Customers get an email with their order number, items, total and delivery date: at once for pay on delivery, or when an online payment is confirmed. Off until these are set in Vercel:
+
+1. Create a free account at resend.com and verify your domain (Resend → Domains). Without your own domain you can only send to your own address, for testing.
+2. Create an API key and set `RESEND_API_KEY`, `EMAIL_FROM` (e.g. `AMC Foods <orders@yourdomain.com>`) and, optionally, `EMAIL_REPLY_TO`. Set `SITE_URL` too, for the shop link in the email. Then redeploy.
+
+A failed email never blocks an order; it is noted in the server log.
 
 ## Deploying
 

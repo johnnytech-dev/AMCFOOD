@@ -78,8 +78,8 @@
 ## Next
 
 - [x] Online payments with Flutterwave (card, MTN and Airtel Mobile Money in UGX) or pay on delivery. Tested end to end against a stand-in Flutterwave API and the live database; **not yet tested against Flutterwave itself** (needs your keys).
-- [ ] Auto-cancel online orders left unpaid for a day, to free their stock. For now, cancel them in the admin with "Put the packs back in stock".
-- [ ] Order confirmation emails.
+- [x] Online orders left unpaid for 24 hours are cancelled and restocked automatically.
+- [x] Order confirmation emails (Resend). **Needs `RESEND_API_KEY` and `EMAIL_FROM`** (README → Order confirmation emails).
 - [ ] Confirm delivery zones, fees and days in `DELIVERY_ZONES` (`catalog.js`) against what your riders and courier actually charge.
 - [ ] Subscription management (pause, skip, cancel) once payments exist.
 - [ ] Replace stock Unsplash photos with your own product photography.
@@ -87,6 +87,6 @@
 - [x] Ran `supabase/migrations/20261216b_stock_reservation.sql` (16 Dec 2026). Tested: five simultaneous orders for the last pack, exactly one succeeds; a short order takes nothing.
 - [ ] Stock for box portions: curated and custom boxes don't take stock yet.
 - [x] One login per staff member (owner or staff), with the `ADMIN_TOKEN` kept as the owner's master key. The activity log shows who made each change. **Needs `supabase/migrations/20261217_staff_logins.sql` to be run.**
-- [ ] Rate limits are kept in memory, so on Vercel they apply per server instance.
+- [x] Rate limits are shared across Vercel's server instances through the database (from the staff logins migration); before it, each instance counts on its own.
 - [ ] A database trigger fills `order_items` from orders but misreads some lines; the admin reads the order's own items instead.
 - [ ] The old `products` and `store_settings` tables still hold USD data. Nothing reads them (`catalog.js` is the source of truth); delete them when convenient.
