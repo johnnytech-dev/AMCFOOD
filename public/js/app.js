@@ -98,6 +98,14 @@
     store.set('amc.promo', state.promo);
   };
 
+  // Codes checked with the server (from the promo_codes table). Until a check
+  // succeeds, and on static hosting, the built-in C.PROMOS are used.
+  const live = { promos: null };
+  const quoteOptions = () => (live.promos ? { promos: live.promos } : undefined);
+  const isSoldOut = (p, v) => !!(p && (p.soldOut || (v && v.soldOut)));
+  /** First pack that can be bought, or the one asked for if it can. */
+  const buyableVariant = (p, idx) => (p.variants[idx] && !p.variants[idx].soldOut ? idx : p.variants.findIndex((v) => !v.soldOut));
+
   const prepFor = (p) => state.prep[p.id] || p.preparationOptions[0];
 
   // ── Toast ──────────────────────────────────────────────────────────────────
@@ -235,7 +243,9 @@
       <p class="small muted">${esc(p.origin)} · ${omega(p.nutrition.omega3)} omega-3 per portion</p>
       <div class="feature-card__row">
         <span><span class="price num">${fmt(v.price / v.packCount)}</span> <span class="caption muted">per ${esc(p.portionSize)} portion</span></span>
-        <button type="button" class="btn btn--primary btn--sm" data-action="add-product" data-id="${p.id}" data-variant="0">Add ${v.packCount}-pack</button>
+        ${p.soldOut
+          ? '<button type="button" class="btn btn--primary btn--sm" disabled>Sold out</button>'
+          : `<button type="button" class="btn btn--primary btn--sm" data-action="add-product" data-id="${p.id}" data-variant="0">Add ${v.packCount}-pack</button>`}
       </div>`;
   }
 
@@ -274,6 +284,9 @@
   function cardActions(p) {
     const i = productLineIndex(p);
     const v = p.variants[state.variantIdx[p.id] || 0];
+    if (isSoldOut(p, v)) {
+      return `<button type="button" class="btn btn--primary btn--block" disabled data-fkey="add-${p.id}">Sold out</button>`;
+    }
     if (i < 0) {
       return `<button type="button" class="btn btn--primary btn--block" data-action="add-product" data-id="${p.id}" data-fkey="add-${p.id}">${icon('cart', 'icon--sm')} Add to cart</button>`;
     }
@@ -302,7 +315,7 @@
           <h3 class="card__title"><button type="button" data-action="open-product" data-id="${p.id}">${esc(p.name)}</button></h3>
           <p class="card__desc">${esc(p.shortDescription)}</p>
           <div class="segmented segmented--block" role="group" aria-label="Pack size">
-            ${p.variants.map((x, i) => `<button type="button" data-action="pick-variant" data-id="${p.id}" data-variant="${i}" data-fkey="v-${p.id}-${i}" aria-pressed="${i === idx}">${x.packCount} ${esc(p.unit)}</button>`).join('')}
+            ${p.variants.map((x, i) => `<button type="button" data-action="pick-variant" data-id="${p.id}" data-variant="${i}" data-fkey="v-${p.id}-${i}" aria-pressed="${i === idx}"${x.soldOut ? ' data-soldout' : ''}>${x.packCount} ${esc(p.unit)}${x.soldOut ? '<span class="sr-only">, sold out</span>' : ''}</button>`).join('')}
           </div>
           <label class="sr-only" for="prep-${p.id}">Preparation for ${esc(p.name)}</label>
           <select class="select select--sm prep" id="prep-${p.id}" data-prep-for="${p.id}" data-fkey="prep-${p.id}">
@@ -395,7 +408,7 @@
           <div class="field">
             <span class="field__label" id="pdp-pack-label">Pack size</span>
             <div class="segmented segmented--block" role="group" aria-labelledby="pdp-pack-label">
-              ${p.variants.map((x, i) => `<button type="button" data-action="pick-variant" data-id="${p.id}" data-variant="${i}" data-fkey="pv-${p.id}-${i}" aria-pressed="${i === idx}">${x.packCount} ${esc(p.unit)} · ${fmt(x.price)}</button>`).join('')}
+              ${p.variants.map((x, i) => `<button type="button" data-action="pick-variant" data-id="${p.id}" data-variant="${i}" data-fkey="pv-${p.id}-${i}" aria-pressed="${i === idx}"${x.soldOut ? ' data-soldout' : ''}>${x.packCount} ${esc(p.unit)} · ${fmt(x.price)}${x.soldOut ? '<span class="sr-only">, sold out</span>' : ''}</button>`).join('')}
             </div>
             <p class="field__help num">${fmt(v.price / v.packCount)} per ${esc(p.portionSize)} portion · ${esc(v.totalWeight)} total</p>
           </div>
@@ -403,9 +416,11 @@
             <label class="field__label" for="pdp-prep">Preparation</label>
             <select class="select" id="pdp-prep" data-prep-for="${p.id}" data-fkey="pdp-prep">${p.preparationOptions.map((o) => `<option${o === prep ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>
           </div>
-          <button type="button" class="btn btn--primary btn--block btn--lg" data-action="add-product" data-id="${p.id}" data-source="pdp">
+          ${isSoldOut(p, v)
+            ? `<button type="button" class="btn btn--primary btn--block btn--lg" disabled>Sold out</button>`
+            : `<button type="button" class="btn btn--primary btn--block btn--lg" data-action="add-product" data-id="${p.id}" data-source="pdp">
             Add ${v.packCount} ${esc(p.unit)} · ${fmt(v.price)}
-          </button>
+          </button>`}
           <p class="notice">${icon('snow', 'icon--sm')}<span>${esc(p.flashFrozen)}.</span></p>
 
           <table class="nutrition">
@@ -469,8 +484,12 @@
     const p = C.findProduct(id);
     if (!p) return;
     const quick = opts.variant != null; // featured card and recipes add the default pack
-    const idx = quick ? opts.variant : state.variantIdx[id] || 0;
-    const v = p.variants[idx] || p.variants[0];
+    const idx = quick ? buyableVariant(p, opts.variant) : state.variantIdx[id] || 0;
+    const v = p.variants[idx];
+    if (!v || isSoldOut(p, v)) {
+      toast(`Sorry, ${p.name} is sold out right now`);
+      return;
+    }
     const prep = opts.prep || (quick ? p.preparationOptions[0] : prepFor(p));
     addLine({ type: 'product', id, variantId: v.id, prep }, `${p.name}, ${v.packCount} ${p.unit}`);
   }
@@ -559,6 +578,16 @@
 
     $('#cart-foot').hidden = !state.cart.length;
     $('#cart-totals').innerHTML = totalsHtml(q);
+    const msg = $('#promo-msg');
+    if (q.promoError && state.cart.length) {
+      msg.textContent = `${q.promoError.code} applies from a subtotal of ${fmt(q.promoError.minSubtotal)}.`;
+      msg.className = 'form-msg is-error';
+      msg.dataset.min = '1';
+    } else if (msg.dataset.min) {
+      delete msg.dataset.min;
+      msg.textContent = q.promo ? `Applied: ${q.promo.label}` : '';
+      msg.className = q.promo ? 'form-msg is-ok' : 'form-msg';
+    }
     $('#checkout-btn').disabled = !state.cart.length;
     if (document.activeElement !== $('#promo-input')) $('#promo-input').value = state.promo;
 
@@ -574,29 +603,107 @@
       <dt class="is-total">Total</dt><dd class="is-total">${fmt(q.total)}</dd>`;
   }
 
-  function applyPromo(code) {
-    const clean = code.trim().toUpperCase();
+  /**
+   * Ask the server about a code. Returns the promo, false when the server
+   * says it isn't valid, or null when there is no API (then C.PROMOS decides).
+   */
+  async function checkPromo(code) {
+    try {
+      const { ok, data } = await postJson('api/promo', { code });
+      if (ok && data.promo) return data.promo;
+      return data && data.success === false && !ok ? false : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function promoMessage(text, kind) {
     const msg = $('#promo-msg');
+    msg.textContent = text;
+    msg.className = `form-msg${kind ? ` is-${kind}` : ''}`;
+    if (kind === 'error') $('#promo-input').setAttribute('aria-invalid', 'true');
+    else $('#promo-input').removeAttribute('aria-invalid');
+  }
+
+  let promoCheck = 0;
+  async function applyPromo(code) {
+    const clean = code.trim().toUpperCase();
+    const ticket = ++promoCheck;
     if (!clean) {
       state.promo = '';
-      msg.textContent = '';
-      msg.className = 'form-msg';
-    } else if (C.PROMOS[clean]) {
-      state.promo = clean;
-      msg.textContent = `Applied: ${C.PROMOS[clean].label}`;
-      msg.className = 'form-msg is-ok';
-      $('#promo-input').removeAttribute('aria-invalid');
-    } else {
-      msg.textContent = `“${clean}” isn't a valid code. Try AMC10, AMC15 or FREESHIP.`;
-      msg.className = 'form-msg is-error';
-      $('#promo-input').setAttribute('aria-invalid', 'true');
+      promoMessage('');
+      persist();
+      renderCart();
       return;
     }
+    promoMessage('Checking…');
+    const found = await checkPromo(clean);
+    if (ticket !== promoCheck) return; // a newer code was entered meanwhile
+    let promo = null;
+    if (found) {
+      live.promos = { ...(live.promos || {}), [clean]: found };
+      promo = found;
+    } else if (found === null && C.PROMOS[clean]) {
+      promo = C.PROMOS[clean];
+    }
+    if (!promo) {
+      promoMessage(`“${clean}” isn't a valid code.`, 'error');
+      return;
+    }
+    state.promo = clean;
+    promoMessage(`Applied: ${promo.label}`, 'ok');
     persist();
     renderCart();
   }
 
+  /** A saved code may have expired or been switched off since the last visit. */
+  async function recheckSavedPromo() {
+    const code = state.promo;
+    if (!code) return;
+    const found = await checkPromo(code);
+    if (state.promo !== code) return;
+    if (found) {
+      live.promos = { ...(live.promos || {}), [code]: found };
+      renderCart();
+    } else if (found === false) {
+      state.promo = '';
+      persist();
+      renderCart();
+      promoMessage(`The code ${code} has ended, so it was removed from your cart.`, 'error');
+    }
+  }
+
+  /** Mark sold-out packs and drop them from the cart. Without the API everything stays available. */
+  async function loadStock() {
+    if (!canUseApi) return;
+    let stock;
+    try {
+      const res = await fetch('api/stock', { headers: { Accept: 'application/json' } });
+      const data = res.ok ? await res.json() : null;
+      stock = data && data.success ? data.stock : null;
+    } catch {
+      stock = null;
+    }
+    if (!stock || !Object.keys(stock).length) return;
+    C.applyAvailability(stock);
+    const before = state.cart.length;
+    state.cart = state.cart.filter((l) => C.priceLine(l));
+    for (const id of Object.keys(state.box.portions)) {
+      const p = C.findProduct(id);
+      if (!p || !p.boxBuilderEligible) delete state.box.portions[id];
+    }
+    if (state.cart.length !== before) {
+      persist();
+      toast(before - state.cart.length === 1 ? 'An item in your cart sold out and was removed' : 'Some items in your cart sold out and were removed');
+    }
+    renderFeatured();
+    renderCatalog();
+    renderCart();
+    if (boxRendered) renderBox();
+  }
+
   // ── Box builder ───────────────────────────────────────────────────────────
+  let boxRendered = false;
   const boxCount = () => Object.values(state.box.portions).reduce((s, n) => s + n, 0);
   let lastBoxCount = 0;
 
@@ -828,7 +935,7 @@
     return state.delivery ? state.delivery.zone : null;
   }
 
-  const quoteNow = () => C.quote(state.cart, state.promo, currentZone());
+  const quoteNow = () => C.quote(state.cart, state.promo, currentZone(), quoteOptions());
 
   function renderDelivery() {
     const d = state.delivery;
@@ -1026,7 +1133,7 @@
       order.customer = { ...customer, ...(order.customer || {}) };
     } catch {
       // No API (static hosting or file://): confirm locally from the same pricing rules.
-      const q = C.quote(state.cart, state.promo, f.zone);
+      const q = C.quote(state.cart, state.promo, f.zone, quoteOptions());
       const est = C.estimateDelivery(f.zone);
       order = {
         orderId: `AMC-${Math.floor(100000 + Math.random() * 900000)}`,
@@ -1331,6 +1438,7 @@
   // Sections below the fold render when the browser is idle, keeping the first paint light.
   const later = () => {
     renderBox();
+    boxRendered = true;
     renderCurated();
     renderOrigins();
     renderRecipes();
@@ -1339,4 +1447,6 @@
   };
   if ('requestIdleCallback' in window) requestIdleCallback(later, { timeout: 600 });
   else setTimeout(later, 0);
+  loadStock();
+  recheckSavedPromo();
 })();

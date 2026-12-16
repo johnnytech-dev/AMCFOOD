@@ -196,6 +196,7 @@ h3 { font-size: var(--fs-h3); line-height: var(--lh-snug); font-weight: 600; col
 }
 .segmented button:hover { color: var(--c-brand); }
 .segmented button[aria-pressed="true"] { background: var(--c-surface); color: var(--c-brand); box-shadow: var(--shadow-1); }
+.segmented button[data-soldout] { color: var(--c-text-muted); text-decoration: line-through; }
 .segmented--block { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; border-radius: var(--r-sm); }
 .segmented--block button { border-radius: 6px; min-height: 36px; padding: 0 var(--sp-2); font-size: var(--fs-small); }
 
