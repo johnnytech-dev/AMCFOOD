@@ -12,9 +12,16 @@ public/                 The storefront. This folder is all a static host needs.
   css/styles.css
   js/catalog.js         Products, boxes, add-ons, recipes and ALL pricing rules
   js/app.js             Storefront behaviour (cart, box builder, checkout…)
+  admin.html            Back office (sign in with ADMIN_TOKEN)
+  js/admin/             Admin dashboards: plain ES modules, no build step
 server.js               Optional Express server: serves public/ and adds the API
+lib/admin-api.js        Admin API routes (/api/admin/*)
+lib/admin-metrics.js    Report calculations: KPIs, customers, delivery… (unit tested)
+lib/store.js            Live promo codes and stock for checkout
 supabase_schema.sql     Database tables for orders and newsletter subscribers
-test/                   Unit tests for pricing and delivery rules
+supabase/migrations/    Later database changes, run in order in the SQL Editor
+scripts/                Seed and clear marked TEST data
+test/                   Unit tests (pricing, delivery, admin metrics, admin helpers)
 ```
 
 `public/js/catalog.js` is shared by the browser and the server. The server re-prices every order from it, so a tampered cart can't change what the customer pays.
@@ -34,6 +41,22 @@ npm test
 
 With `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set, orders and subscribers are saved to Supabase. Run `supabase_schema.sql` in the Supabase SQL editor first.
 
+### Database migration for the admin (run once)
+
+Open **Supabase Dashboard → SQL Editor**, paste the whole of
+`supabase/migrations/20261216_admin_dashboards.sql` and click **Run**. It is safe to run more than once.
+
+It adds the `customer_phone` column (until then the phone number is saved inside the address), the audit log, stock, order notes, and the SQL reporting functions. Before it has been run, the admin shows a notice, its reports are computed from the orders table instead, and every change (status, stock, promos, reviews) is refused, because each one must be written to the audit log.
+
+### Test data
+
+```bash
+node scripts/seed-test-data.js --yes   # 40 orders AMC-TEST-…, 25 subscribers test.…@example.com
+node scripts/clear-test-data.js        # removes exactly those again
+```
+
+The clear script also removes the rows database triggers create for those orders (status history, order items, customers) and takes their uses back off `promo_codes.times_used`.
+
 ## API
 
 | Method | Path | Notes |
@@ -46,9 +69,33 @@ With `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` set, orders and subscribers 
 | POST | `/api/quote` | `{ "items": [...], "promoCode": "AMC10", "zone": "kampala" }` |
 | POST | `/api/orders` | `{ "items": [...], "promoCode", "customer": { name, email, phone, address, zone } }`. `phone` must be a Ugandan mobile number. |
 | POST | `/api/newsletter` | `{ "email": "…" }` |
-| GET | `/api/admin/orders`, `/api/admin/subscribers` | Needs `Authorization: Bearer $ADMIN_TOKEN` |
+| GET | `/api/stock` | What is sold out: `{ productId: { inStock, boxEligible, soldOutVariants } }` |
+| POST | `/api/promo` | `{ "code": "AMC10" }` → the promo if it is active. Codes are checked one at a time, never listed. |
 
-To see orders and subscribers in the browser, open `/admin.html` and sign in with your `ADMIN_TOKEN`. The page only works where the API runs (locally or on Vercel), not on GitHub Pages.
+### Admin API
+
+Every `/api/admin/*` route needs `Authorization: Bearer $ADMIN_TOKEN` and answers `{ success, data, meta }`. Date ranges are `?preset=today|7d|30d|90d|month` or `?from=YYYY-MM-DD&to=YYYY-MM-DD` (Kampala days, inclusive); lists take `page`, `pageSize` (max 100) and `q`. Write routes are rate limited (60 a minute) and recorded in `admin_audit_log`.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/admin/meta` | Whether the migration has run, statuses and allowed next steps, zones |
+| GET | `/api/admin/metrics/overview` | KPIs vs the previous period, sales over time, top products, zones, statuses, latest orders, alerts |
+| GET | `/api/admin/orders` | Filters `status` (or `open`), `zone`, `promo` (code, `any`, `none`), dates, `q`; `sort`, `dir`. Without parameters: the latest 100 and an `orders` field, as before |
+| GET / PATCH | `/api/admin/orders/:orderId` | Detail with history and notes. PATCH `{ status, expectedStatus, reason }`, `{ trackingNumber, carrier }` or `{ note }` |
+| GET | `/api/admin/customers`, `/api/admin/customers/:key` | From orders, grouped by email (or phone). `segment`: new, repeat, vip, lapsed |
+| GET / PATCH | `/api/admin/products` | Per pack size: sales in the range, stock. PATCH `{ productId, variantId, onHand, lowThreshold }` or `{ productId, inStock, boxEligible }` |
+| GET | `/api/admin/subscriptions` | From the `subscriptions` table when it has rows, otherwise derived from orders |
+| GET | `/api/admin/delivery` | Open orders due in the next 7 days by day and zone, overdue, on-time rate, fees |
+| GET / POST / PATCH | `/api/admin/promos`, `/api/admin/promos/:code` | Codes with usage in the range; create, edit, deactivate |
+| GET | `/api/admin/subscribers`, `/api/admin/marketing` | Newsletter list (unchanged response); signups over time and conversion |
+| GET / PATCH | `/api/admin/reviews`, `/api/admin/reviews/:id` | Moderation: `{ action: "approve" \| "hide" \| "restore" }` |
+| GET | `/api/admin/audit` | The activity log |
+
+Order status steps: pending → confirmed → packing → shipped → delivered. Pending, confirmed and packing orders can be cancelled; shipped and delivered ones refunded. Both need a reason.
+
+Report definitions: revenue and order counts leave out cancelled and refunded orders; a customer is one email address (or phone number); days are Kampala days.
+
+To manage the shop in the browser, open `/admin.html` and sign in with your `ADMIN_TOKEN`. The admin only works where the API runs (locally or on Vercel), not on GitHub Pages.
 
 Cart items look like this:
 
@@ -67,7 +114,7 @@ Cart items look like this:
 | `AMC15` | 15% off |
 | `FREESHIP` | Free shipping |
 
-Edit `PROMOS` in `public/js/catalog.js` to change them.
+With the server and database, checkout uses the active codes in the `promo_codes` table, which you manage under **Promotions** in the admin (percent off, a fixed UGX amount off, or free delivery; minimum order, start and expiry dates, maximum uses, first order only). `PROMOS` in `public/js/catalog.js` is the fallback when there is no server or database, for example on GitHub Pages.
 
 ## Deploying
 

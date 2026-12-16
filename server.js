@@ -6,6 +6,8 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
 const catalog = require('./public/js/catalog.js');
+const { createStore } = require('./lib/store.js');
+const { createAdminApi } = require('./lib/admin-api.js');
 
 // ─── Environment (.env is optional) ──────────────────────────────────────────
 const envPath = path.join(__dirname, '.env');
@@ -33,8 +35,24 @@ if (SUPABASE_URL && SUPABASE_KEY) {
   console.warn('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set: orders and subscribers will not be stored.');
 }
 
+const getSupabase = () => supabase;
+// Promo codes and stock set in the admin, cached for 30 seconds.
+const store = createStore({ getSupabase });
+
+/** Load stock and active promo codes into the shared catalog before pricing. */
+async function liveCatalog() {
+  try {
+    catalog.applyAvailability(await store.availability());
+    return { promos: (await store.promos()) || undefined };
+  } catch (err) {
+    console.warn('Could not load stock or promo codes:', err.message);
+    return {};
+  }
+}
+
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1); // Vercel and most hosts sit behind one proxy; rate limits use the client IP
 app.use(express.json({ limit: '50kb' }));
 
 // Only the public/ folder is served. Never the project root (.env, server code).
@@ -73,7 +91,8 @@ function requireAdmin(req, res, next) {
 }
 
 // ─── Catalog API ─────────────────────────────────────────────────────────────
-app.get('/api/products', (req, res) => {
+app.get('/api/products', async (req, res) => {
+  await liveCatalog();
   const { category, search, sort } = req.query;
   let list = [...catalog.products];
   if (category && category !== 'all') list = list.filter((p) => p.category === category);
@@ -86,7 +105,8 @@ app.get('/api/products', (req, res) => {
   res.json({ success: true, count: list.length, products: list });
 });
 
-app.get('/api/products/:id', (req, res) => {
+app.get('/api/products/:id', async (req, res) => {
+  await liveCatalog();
   const product = catalog.findProduct(req.params.id);
   if (!product) return res.status(404).json({ success: false, message: 'Product not found.' });
   res.json({ success: true, product });
@@ -105,9 +125,33 @@ app.post('/api/delivery-estimate', (req, res) => {
   res.json({ success: true, ...est });
 });
 
-app.post('/api/quote', (req, res) => {
+app.post('/api/quote', async (req, res) => {
   const { items, promoCode, zone } = req.body || {};
-  res.json({ success: true, quote: catalog.quote(items, promoCode, zone) });
+  const options = await liveCatalog();
+  res.json({ success: true, quote: catalog.quote(items, promoCode, zone, options) });
+});
+
+// What is sold out, for the storefront: { productId: { inStock, boxEligible, soldOutVariants } }
+app.get('/api/stock', async (req, res) => {
+  let stock = {};
+  try {
+    stock = await store.availability();
+  } catch (err) {
+    console.warn('Stock lookup failed:', err.message);
+  }
+  res.set('Cache-Control', 'public, max-age=30');
+  res.json({ success: true, stock });
+});
+
+// Check one promo code. Codes are not listed publicly, only checked one at a time.
+app.post('/api/promo', rateLimit(20, 60_000), async (req, res) => {
+  const code = str(req.body && req.body.code, 40).toUpperCase();
+  const { promos } = await liveCatalog();
+  const map = promos || catalog.PROMOS;
+  const promo = code && Object.prototype.hasOwnProperty.call(map, code) ? map[code] : null;
+  if (!promo) return res.status(404).json({ success: false, message: `“${code}” isn't a valid code.` });
+  const { firstOrderOnly, ...rest } = promo;
+  res.json({ success: true, promo: { code, ...rest, firstOrderOnly: !!firstOrderOnly } });
 });
 
 // ─── Orders ──────────────────────────────────────────────────────────────────
@@ -129,9 +173,20 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
     return res.status(400).json({ success: false, message: 'Please check your name, email, phone number, address and delivery area.' });
   }
 
-  const quote = catalog.quote(items, promoCode, zone.id);
+  const options = await liveCatalog();
+  const quote = catalog.quote(items, promoCode, zone.id, options);
   if (quote.rejected.length) {
-    return res.status(400).json({ success: false, message: 'Some items in your cart are no longer available. Please refresh and try again.' });
+    return res.status(400).json({ success: false, message: 'Some items in your cart are sold out or no longer available. Please refresh and try again.' });
+  }
+  if (quote.promoError) {
+    return res.status(400).json({ success: false, message: `The code ${quote.promoError.code} needs an order of at least UGX ${quote.promoError.minSubtotal.toLocaleString('en-US')}.` });
+  }
+  if (quote.promo && quote.promo.firstOrderOnly && supabase) {
+    const { count, error } = await supabase.from('orders').select('id', { count: 'exact', head: true })
+      .ilike('customer_email', customer.email.replace(/([%_\\])/g, '\\$1')).not('status', 'in', '("cancelled","refunded")');
+    if (!error && count > 0) {
+      return res.status(400).json({ success: false, message: `The code ${quote.promo.code} is for first orders only. Remove it to place your order.` });
+    }
   }
 
   const est = catalog.estimateDelivery(zone.id);
@@ -166,6 +221,11 @@ app.post('/api/orders', rateLimit(10, 60_000), async (req, res) => {
       console.error('Order insert failed:', error.message);
       return res.status(500).json({ success: false, message: 'We could not save your order. Please try again.' });
     }
+    // Take the packs out of tracked stock. Best effort: the function exists once
+    // the admin migration has run. (Promo use is counted by a database trigger.)
+    const stockRes = await supabase.rpc('amc_decrement_stock', { p_items: quote.lines });
+    if (stockRes.error && !/amc_decrement_stock/.test(stockRes.error.message)) console.warn('Stock update failed:', stockRes.error.message);
+    store.invalidate();
   }
 
   res.status(201).json({
@@ -206,19 +266,9 @@ app.post('/api/newsletter', rateLimit(5, 60_000), async (req, res) => {
 });
 
 // ─── Admin (requires ADMIN_TOKEN) ────────────────────────────────────────────
-app.get('/api/admin/orders', requireAdmin, async (req, res) => {
-  if (!supabase) return res.status(503).json({ success: false, message: 'Database not connected.' });
-  const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100);
-  if (error) return res.status(500).json({ success: false, message: error.message });
-  res.json({ success: true, orders: data });
-});
-
-app.get('/api/admin/subscribers', requireAdmin, async (req, res) => {
-  if (!supabase) return res.status(503).json({ success: false, message: 'Database not connected.' });
-  const { data, error } = await supabase.from('subscribers').select('*').order('subscribed_at', { ascending: false });
-  if (error) return res.status(500).json({ success: false, message: error.message });
-  res.json({ success: true, count: data.length, subscribers: data });
-});
+// Every route in lib/admin-api.js is behind requireAdmin. The original
+// GET /api/admin/orders and /api/admin/subscribers responses are unchanged.
+app.use('/api/admin', requireAdmin, createAdminApi({ getSupabase, catalog, rateLimit, store }));
 
 // ─── Fallbacks ───────────────────────────────────────────────────────────────
 app.use('/api', (req, res) => res.status(404).json({ success: false, message: 'Not found.' }));

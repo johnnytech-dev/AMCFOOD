@@ -549,6 +549,13 @@
   const BOX_BUNDLE_DISCOUNT = 0.05;
   const SUBSCRIBE_DISCOUNT = 0.1;
 
+  /**
+   * Built-in promo codes. When the server is running, active codes come from
+   * the promo_codes table instead (quote()'s options.promos); these are the
+   * fallback for static hosting. A promo is { label, percent } or
+   * { label, amount } (UGX off) or { label, freeShipping }, plus an optional
+   * minSubtotal in UGX.
+   */
   const PROMOS = {
     AMC10: { label: 'AMC10 · 10% off', percent: 10 },
     AMC15: { label: 'AMC15 · 15% off', percent: 15 },
@@ -558,6 +565,26 @@
   // UGX is quoted in whole shillings.
   const round2 = (n) => Math.round(n);
   const findProduct = (id) => products.find((p) => p.id === id) || null;
+
+  // Catalog defaults, so availability can be re-applied from scratch.
+  for (const p of products) p.boxBuilderDefault = p.boxBuilderEligible;
+
+  /**
+   * Apply stock and availability set in the admin (GET /api/stock):
+   *   { [productId]: { inStock, boxEligible, soldOutVariants: [variantId] } }
+   * A product is sold out when inStock is false or every variant is sold out.
+   * Sold-out products and variants cannot be priced, so they cannot be ordered.
+   */
+  function applyAvailability(map) {
+    const m = map && typeof map === 'object' ? map : {};
+    for (const p of products) {
+      const a = m[p.id] || {};
+      const soldOut = new Set(Array.isArray(a.soldOutVariants) ? a.soldOutVariants : []);
+      for (const v of p.variants) v.soldOut = soldOut.has(v.id);
+      p.soldOut = a.inStock === false || p.variants.every((v) => v.soldOut);
+      p.boxBuilderEligible = !p.soldOut && (typeof a.boxEligible === 'boolean' ? a.boxEligible : p.boxBuilderDefault);
+    }
+  }
 
   function customBoxPrice(portions, subscribe) {
     let raw = 0;
@@ -586,9 +613,12 @@
     if (line.type === 'product') {
       const p = findProduct(line.id);
       const v = p && p.variants.find((x) => x.id === line.variantId);
-      if (!v) return null;
+      if (!v || p.soldOut || v.soldOut) return null;
       const prep = p.preparationOptions.includes(line.prep) ? line.prep : p.preparationOptions[0];
       return {
+        type: 'product',
+        id: p.id,
+        variantId: v.id,
         name: p.name,
         detail: `${v.packCount} ${p.unit} · ${v.totalWeight} · ${prep}`,
         image: p.image,
@@ -600,6 +630,10 @@
       const b = curatedBoxes.find((x) => x.id === line.id);
       if (!b) return null;
       return {
+        type: 'box',
+        id: b.id,
+        subscribe: !!line.subscribe,
+        portions: b.portions,
         name: b.name,
         detail: `${b.portions} portions · ${line.subscribe ? 'Subscription, every 2 weeks' : 'One-time'}`,
         image: b.image,
@@ -610,22 +644,28 @@
     if (line.type === 'addon') {
       const a = addons.find((x) => x.id === line.id);
       if (!a) return null;
-      return { name: a.name, detail: a.size, image: a.image, unitPrice: a.price, qty };
+      return { type: 'addon', id: a.id, name: a.name, detail: a.size, image: a.image, unitPrice: a.price, qty };
     }
     if (line.type === 'custom') {
       if (!BOX_SIZES.includes(line.size) || !line.portions || typeof line.portions !== 'object') return null;
       let count = 0;
       const parts = [];
+      const picked = {};
       for (const [id, n] of Object.entries(line.portions)) {
         const p = findProduct(id);
         if (!p || !p.boxBuilderEligible || !Number.isInteger(n) || n < 0) return null;
         if (n > 0) {
           count += n;
+          picked[id] = n;
           parts.push(`${n} × ${p.name}`);
         }
       }
       if (count !== line.size) return null;
       return {
+        type: 'custom',
+        size: line.size,
+        subscribe: !!line.subscribe,
+        portions: picked,
         name: `Custom ${line.size}-portion box`,
         detail: `${line.subscribe ? 'Subscription, every 2 weeks' : 'One-time'} · ${parts.join(', ')}`,
         image: products[0].image,
@@ -639,8 +679,10 @@
   /**
    * Price a whole cart. Unknown lines are dropped and reported.
    * zoneId picks the delivery fee; without one the lowest fee is shown.
+   * options.promos replaces the built-in PROMOS (active codes from the database).
+   * A code under its minSubtotal is not applied and is reported in promoError.
    */
-  function quote(lines, promoCode, zoneId) {
+  function quote(lines, promoCode, zoneId, options) {
     const priced = [];
     const rejected = [];
     for (const line of Array.isArray(lines) ? lines : []) {
@@ -650,8 +692,16 @@
     }
     const subtotal = round2(priced.reduce((s, l) => s + l.lineTotal, 0));
     const code = typeof promoCode === 'string' ? promoCode.trim().toUpperCase() : '';
-    const promo = PROMOS[code] || null;
-    const discount = promo && promo.percent ? round2((subtotal * promo.percent) / 100) : 0;
+    const promos = options && options.promos && typeof options.promos === 'object' ? options.promos : PROMOS;
+    let promo = (code && Object.prototype.hasOwnProperty.call(promos, code) && promos[code]) || null;
+    let promoError = null;
+    if (promo && promo.minSubtotal && subtotal < promo.minSubtotal) {
+      promoError = { code, minSubtotal: promo.minSubtotal };
+      promo = null;
+    }
+    let discount = 0;
+    if (promo && promo.percent) discount = round2((subtotal * promo.percent) / 100);
+    else if (promo && promo.amount) discount = round2(Math.min(promo.amount, subtotal));
     const qualifiesFree = subtotal >= FREE_SHIPPING_THRESHOLD || (promo && promo.freeShipping);
     const zone = findZone(zoneId);
     const fee = zone ? zone.fee : SHIPPING_FEE;
@@ -663,6 +713,7 @@
       currency: CURRENCY,
       zone: zone ? zone.id : null,
       promo: promo ? { code, ...promo } : null,
+      promoError,
       subtotal,
       discount,
       shipping,
@@ -726,6 +777,7 @@
     BOX_BUNDLE_DISCOUNT,
     SUBSCRIBE_DISCOUNT,
     findProduct,
+    applyAvailability,
     customBoxPrice,
     priceLine,
     quote,
