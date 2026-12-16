@@ -51,9 +51,18 @@
 - [x] Ugandan mobile number at checkout (stored as +256...), metric weights and Celsius, Uganda copy on every page.
 - [x] Node 22+ (required by supabase-js).
 
+## Done in v2.4 (admin dashboards, December 2026)
+
+- [x] Admin rebuilt as ten dashboards: Overview, Orders, Delivery, Products & stock, Customers, Subscriptions, Promotions, Marketing, Reviews, Activity log. Date range, search, CSV export, inline SVG charts, mobile tab bar.
+- [x] Order status changes (valid steps only, reason required to cancel or refund), tracking numbers, staff notes, packing slips and a delivery run sheet.
+- [x] Stock per pack in `product_stock`: sold-out packs can't be bought, and stock goes down when an order is placed.
+- [x] Promo codes managed in `promo_codes` and used at checkout (built-in codes still work on static hosting).
+- [x] Every admin change recorded in `admin_audit_log`.
+- [x] Test data scripts: `scripts/seed-test-data.js` and `scripts/clear-test-data.js`.
+
 ## Needs the owner
 
-- [ ] Run the new lines at the end of `supabase_schema.sql` in the Supabase SQL editor (`customer_phone` column, wider money columns). Until then the phone number is saved with the address.
+- [ ] **Run `supabase/migrations/20261216_admin_dashboards.sql` in the Supabase SQL Editor.** Until then the admin is read-only, stock is not tracked, and the phone number is saved with the address. It is safe to run twice.
 - [ ] Check every UGX price, the delivery fees, the UGX 400,000 free-delivery threshold and the UGX 300,000 box minimum.
 
 - [ ] Real customer reviews to replace the three samples in `public/index.html` (`#reviews`).
@@ -70,5 +79,8 @@
 - [ ] Confirm delivery zones, fees and days in `DELIVERY_ZONES` (`catalog.js`) against what your riders and courier actually charge.
 - [ ] Subscription management (pause, skip, cancel) once payments exist.
 - [ ] Replace stock Unsplash photos with your own product photography.
-- [ ] Inventory / out-of-stock handling.
-- [ ] Order status updates (packed, shipped) and tracking numbers from the admin page. Needs the allowed values of the `orders_status_chk` constraint in your database.
+- [ ] Stock for box portions: curated and custom boxes don't take stock yet, and two orders at once can oversell the last pack.
+- [ ] One login per staff member instead of the shared `ADMIN_TOKEN`, so the activity log can say who made each change.
+- [ ] Rate limits are kept in memory, so on Vercel they apply per server instance.
+- [ ] A database trigger fills `order_items` from orders but misreads some lines; the admin reads the order's own items instead.
+- [ ] The old `products` and `store_settings` tables still hold USD data. Nothing reads them (`catalog.js` is the source of truth); delete them when convenient.
