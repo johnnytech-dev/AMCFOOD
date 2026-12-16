@@ -74,7 +74,7 @@ export default {
       <p class="small muted">Empty “On hand” means stock isn't tracked and the product never sells out. At 0 the pack shows as sold out in the shop and can't be ordered. Stock goes down by itself when an order is placed.</p>
       <div class="grid">
         <section class="panel span-6">${barList({ title: 'Best sellers by revenue', rows: best.filter((p) => p.revenue > 0).map((p) => ({ label: p.name, sub: `${count(p.units)} packs sold`, value: p.revenue, display: money(p.revenue) })) })}</section>
-        <section class="panel span-6">${barList({ title: 'Slowest sellers', max: top, rows: d.rows.length ? worst.map((p) => ({ label: p.name, sub: `${count(p.units)} packs sold`, value: p.revenue, display: money(p.revenue) })) : [] })}</section>
+        <section class="panel span-6">${barList({ title: 'Slowest sellers', max: top, rows: top > 0 ? worst.map((p) => ({ label: p.name, sub: `${count(p.units)} packs sold`, value: p.revenue, display: money(p.revenue) })) : [] })}</section>
       </div>
       <div class="chips" role="group" aria-label="Filter products">
         ${FILTERS.map(([v, l]) => `<button type="button" class="chip" data-filter="${v}" aria-pressed="${v === filter}" data-fkey="filter-${v || 'all'}">${esc(l)}${v ? ` <span class="num">${counts[v]}</span>` : ''}</button>`).join('')}
